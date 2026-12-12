@@ -28,3 +28,15 @@ script_dir=$(cd "$(dirname "$0")" && pwd)
 "$CSKY_PREFIX-gcc" -mcpu=ck803s -mlittle-endian -mno-high-registers -msoft-float -nostdlib -nostartfiles -Wl,--gc-sections,-Map,"$out/size.map" -T "$script_dir/size-only.ld" "$out/combined.o" "$out/stub_libc.o" "$out/stub_platform.o" "$out/stub_pump.o" -lgcc -o "$out/size.elf"
 printf 'SIZE-ONLY stubbed link (not runnable):\n'
 "$CSKY_PREFIX-size" "$out/size.elf"
+# Partial DP10 integration: weaken placeholder symbols so real adapters override them.
+# The entry, front end, allocator, framebuffer layout and several services remain stubs.
+project=$(cd "$script_dir/../.." && pwd)
+for part in input_dp10 input_engine i_dp10 time_dp10 nor_dp10 spi_read display_pump display_st7735; do
+ "$CSKY_PREFIX-gcc" -mcpu=ck803s -mlittle-endian -mno-high-registers -msoft-float -fwrapv -fsigned-char -std=gnu11 -Os -ffunction-sections -fdata-sections -ffreestanding -fno-common "${includes[@]}" -I"$project/drivers/display/st7735" -c "$project/port/dp10/$part.c" -o "$out/real_$part.o"
+done
+for part in stub_libc stub_platform stub_pump; do
+ "$CSKY_PREFIX-objcopy" --weaken "$out/$part.o" "$out/weak_$part.o"
+done
+"$CSKY_PREFIX-gcc" -mcpu=ck803s -mlittle-endian -mno-high-registers -msoft-float -nostdlib -nostartfiles -Wl,--gc-sections,--undefined=dp10_spi_init,--undefined=dp10_spi_read,--undefined=dp10_nor_configure,--undefined=dp10_pump_configure,--undefined=dp10_st7735_row,-Map,"$out/partial.map" -T "$script_dir/size-only.ld" "$out/combined.o" "$out"/real_*.o "$out"/weak_*.o -lgcc -o "$out/partial.elf"
+printf 'PARTIAL DP10 adapter link (placeholders remain, not runnable):\n'
+"$CSKY_PREFIX-size" "$out/partial.elf"
