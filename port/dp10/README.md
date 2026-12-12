@@ -1,0 +1,5 @@
+# DP10 platform work
+
+`nor_dp10.c` adapts the compact Doom engine's 4 MiB logical NOR interface to a caller-supplied bounded physical Q128 reader. The currently synchronous implementation finishes async and column reads immediately, and refuses erase/program (saving is not implemented). `spi_read.c` implements a read-only physical reader using the sequence from the RAM cache test, including the observed Q128 JEDEC ID. Configure the adapter with `dp10_nor_configure(dp10_spi_read, NULL, base)` after `dp10_spi_init()`. The 4 MiB image base remains a build/integration decision; no engine image has been written to the radio. Calls require a single-threaded owner of the SPI bus.
+
+The adapter passed host tests for range limits, synchronous tickets, column bounds, address translation and rejected writes; both files cross-compile for CK803S. The exact new SPI implementation and engine integration have not yet been tested on hardware. The old RAM test validated the same basic SPI read sequence. These files alone are not a runnable game.
