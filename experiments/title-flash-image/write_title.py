@@ -1,0 +1,80 @@
+#!/usr/bin/env python3
+"""Install the exact reviewed title image into 17 DP10 Q128 sectors."""
+import argparse
+import hashlib
+import io
+import os
+from pathlib import Path
+import sys
+import serial
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / 'stub'))
+import stubtool as stub
+
+START = 0x720000
+SIZE = 69632
+EXPECTED = '5c6b34ac036ba4a2aaed9d7ee21db5d3226538829645cbfeb14fc1e79303b6a2'
+
+class TitleRadio(stub.Radio):
+    def check_write_range(self, mem, start, end, app=False, rom_flag=False):
+        if (mem != 'q128' or app or rom_flag or start % stub.SECTOR or
+                end != start + stub.SECTOR or not START <= start < START + SIZE):
+            raise stub.DumpError('write outside the 17 title sectors')
+        try:
+            stub.protect.check(self.profile, stub.PROTECT_MEM[mem], start, end)
+        except stub.protect.ProtectedError as exc:
+            raise stub.DumpError(str(exc)) from exc
+
+def read_range(radio):
+    result = io.BytesIO()
+    radio.dump(result, 'q128', START, START + SIZE)
+    data = result.getvalue()
+    if len(data) != SIZE:
+        raise ValueError('incomplete data-flash read')
+    return data
+
+def install(radio, image, backup_dir):
+    if len(image) != SIZE or hashlib.sha256(image).hexdigest() != EXPECTED:
+        raise ValueError('title image does not match reviewed image')
+    if not radio.sector_op: raise ValueError('protocol 7 sector operations required')
+    radio.check_writable()
+    if radio.jedec('q128') != bytes.fromhex('c84018'): raise ValueError('unexpected Q128 JEDEC ID')
+    first = read_range(radio); second = read_range(radio)
+    if first != second: raise ValueError('two destination reads differ; no write performed')
+    # Exclusive creation prevents accidental replacement of an earlier backup.
+    os.umask(0o077)
+    backup_dir.mkdir(mode=0o700, parents=False, exist_ok=False)
+    backup = backup_dir / 'before.bin'
+    with backup.open('xb') as f:
+        f.write(first); f.flush(); os.fsync(f.fileno())
+    print('Destination backup saved:', backup, flush=True)
+    for offset in range(0, SIZE, stub.SECTOR):
+        print(f'Writing and verifying {START + offset:#08x}', flush=True)
+        radio.write_flash('q128', START + offset, image[offset:offset + stub.SECTOR])
+    if read_range(radio) != image: raise ValueError('full readback mismatch')
+    print('Title image verified by full readback.', flush=True)
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--port', default='/dev/ttyUSB2')
+    p.add_argument('--image', type=Path, required=True)
+    p.add_argument('--backup-dir', type=Path, required=True)
+    a = p.parse_args()
+    image = a.image.read_bytes()
+    if len(image) != SIZE or hashlib.sha256(image).hexdigest() != EXPECTED:
+        p.error('image does not match the reviewed title image')
+    if a.backup_dir.exists(): p.error('backup directory already exists')
+    stub.LED_RED = stub.LED_GREEN = 255
+    with stub.open_port(serial, a.port) as port:
+        radio = TitleRadio(port)
+        print('Radio OFF; turn it on now for the RAM stub.', flush=True)
+        radio.start(wait=120)
+        radio.configure()
+        install(radio, image, a.backup_dir)
+    print('Power-cycle when finished. Program flash was not written.')
+
+if __name__ == '__main__':
+    try: main()
+    except (OSError, ValueError, stub.DumpError) as exc:
+        raise SystemExit(f'Stopped: {exc}. Keep the radio powered and retain the backup.')
