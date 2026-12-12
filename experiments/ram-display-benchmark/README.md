@@ -1,0 +1,7 @@
+# DP10 RAM display benchmark
+
+First Doom feasibility experiment: initialize the previously confirmed 160×128 ST7735 profile and time 20 full-screen solid-color fills. This measures display transfer throughput, not Doom rendering speed or framebuffer performance. The timer is assumed to run at 24 MHz; verify that assumption on hardware before treating the result as precise. The final frame remains blue. Backlight is enabled after the fills, so the transitions may not be visible.
+
+Build with `bash experiments/ram-display-benchmark/build.sh`; set `CSKY_PREFIX` to the path prefix of the C-SKY toolchain if it is not in the workspace's `tools/csky-toolchain/bin/csky-elf`. The runner checks the exact binary hash and size; a different compiler or source revision requires reviewing and updating those checks before use. Install Python `pyserial`, connect the programming cable, and with the radio off run `python3 experiments/ram-display-benchmark/run.py --port /dev/ttyUSB1`, then turn the radio on when prompted. The loader only sends ROM RAM-load and start commands. Power-cycle to return to installed firmware. Logs are local and should not be committed.
+
+The diagnostic has built but has not been run on hardware. It does not scan keys, test PTT, or explicitly establish RF hardware state. Do not assume that it proves the transmitter is disabled. The existing display diagnostic is the source for initialization; hardware and timer behavior still require confirmation.
