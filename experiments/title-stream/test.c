@@ -12,7 +12,8 @@ int main(int argc,char **argv) {
  assert(!fseek(i.f,0,SEEK_END));long n=ftell(i.f);assert(n>0);
  flash_cache_t c;flash_cache_init(&c,rd,&i,(uint32_t)n);
  uint32_t offset=(uint32_t)strtoul(argv[2],0,0),len=(uint32_t)strtoul(argv[3],0,0);
- assert(title_stream_draw(&c,offset,len,row,0));
- assert(!title_stream_draw(&c,offset,10,row,0));
+ uint8_t workspace[5120];
+ assert(title_stream_draw(&c,offset,len,workspace,row,0));
+ assert(!title_stream_draw(&c,offset,10,workspace,row,0));
  printf("64 rows match reference; cache fills: %u\n",i.reads);fclose(i.f);return 0;
 }
