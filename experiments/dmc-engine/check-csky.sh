@@ -19,3 +19,12 @@ printf 'Compiled %s translation units; relocatable object sections:\n' "$i"
 "$CSKY_PREFIX-size" "$out/combined.o"
 printf 'Unresolved references (platform, frontend and runtime still needed):\n'
 "$CSKY_PREFIX-nm" -u "$out/combined.o"
+
+# Link the upstream size-only stubs; this is not executable firmware.
+for part in stub_libc stub_platform stub_pump; do
+ "$CSKY_PREFIX-gcc" -mcpu=ck803s -mlittle-endian -mno-high-registers -msoft-float -fwrapv -fsigned-char -std=gnu11 -Os -ffunction-sections -fdata-sections -ffreestanding -fno-common "${includes[@]}" -c "$DMC_SOURCE/engine/stub/$part.c" -o "$out/$part.o"
+done
+script_dir=$(cd "$(dirname "$0")" && pwd)
+"$CSKY_PREFIX-gcc" -mcpu=ck803s -mlittle-endian -mno-high-registers -msoft-float -nostdlib -nostartfiles -Wl,--gc-sections,-Map,"$out/size.map" -T "$script_dir/size-only.ld" "$out/combined.o" "$out/stub_libc.o" "$out/stub_platform.o" "$out/stub_pump.o" -lgcc -o "$out/size.elf"
+printf 'SIZE-ONLY stubbed link (not runnable):\n'
+"$CSKY_PREFIX-size" "$out/size.elf"
