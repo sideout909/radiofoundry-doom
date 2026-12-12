@@ -152,7 +152,12 @@ static void pattern(void)
 void diag_main(void)
 {
     print("\r\nDP10 RAM DISPLAY BEGIN\r\n");
+    // Match the DP10 board's candidate PA-off hook: set the output latches
+    // low before enabling output drivers. The physical roles remain inferred.
+    REG(CLOCK_GATES) = UINT32_MAX;
     const uint32_t pa = (1u << 3) | (1u << 23);
+    REG(0x14100000u) &= ~pa;
+    REG(0x14100004u) |= pa;
     if ((REG(0x14100000u) & pa) || ((REG(0x14100004u) & pa) != pa) ||
         (REG(0x11000560u) & 1u)) {
         print("REFUSED: PA/PTT guard\r\n");

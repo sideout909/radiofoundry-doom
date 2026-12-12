@@ -11,14 +11,14 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'stub'))
 import stubtool as rom
 LOAD = 0x10000
-EXPECTED = '33dd489b02e3eec45b726505a9ddb89a1fa829c493bfd80e58e4a71acc8e53be'
+EXPECTED = '047ec89bc318cfd0bb3f38ec7719fcbe979bf8ae19c0dde750e40b15646665b8'
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--port', default='/dev/ttyUSB2')
     args = ap.parse_args()
     image = (ROOT / 'experiments/ram-controls/build/diag.bin').read_bytes()
-    if len(image) != 2239 or hashlib.sha256(image).hexdigest() != EXPECTED:
+    if len(image) != 2259 or hashlib.sha256(image).hexdigest() != EXPECTED:
         raise RuntimeError('diagnostic image does not match the checked build')
     image += b'\xff' * (-len(image) % rom.BLOCK)
     if len(image) > 0x2000:
