@@ -44,10 +44,8 @@ printf 'PARTIAL DP10 adapter link (placeholders remain, not runnable):\n'
 for part in fe_glue l_menu l_wi l_finale l_save; do
  "$CSKY_PREFIX-gcc" -mcpu=ck803s -mlittle-endian -mno-high-registers -msoft-float -fwrapv -fsigned-char -std=gnu11 -Os -ffunction-sections -fdata-sections -ffreestanding -fno-common -DPLAT_HOST "${includes[@]}" -c "$DMC_SOURCE/port/game/$part.c" -o "$out/front_$part.o"
 done
-for part in ovl ovl_file; do
- "$CSKY_PREFIX-gcc" -mcpu=ck803s -mlittle-endian -mno-high-registers -msoft-float -fwrapv -fsigned-char -std=gnu11 -Os -ffunction-sections -fdata-sections -ffreestanding -fno-common -DPLAT_HOST "${includes[@]}" -c "$DMC_SOURCE/port/ovl/$part.c" -o "$out/front_$part.o"
-done
+"$CSKY_PREFIX-gcc" -mcpu=ck803s -mlittle-endian -mno-high-registers -msoft-float -fwrapv -fsigned-char -std=gnu11 -Os -ffunction-sections -fdata-sections -ffreestanding -fno-common "${includes[@]}" -c "$project/port/dp10/resident_overlay.c" -o "$out/front_resident_overlay.o"
 "$CSKY_PREFIX-gcc" -mcpu=ck803s -mlittle-endian -mno-high-registers -msoft-float -Os -ffunction-sections -fdata-sections -c "$script_dir/frontend-size-stubs.c" -o "$out/front_stubs.o"
-"$CSKY_PREFIX-gcc" -mcpu=ck803s -mlittle-endian -mno-high-registers -msoft-float -nostdlib -nostartfiles -Wl,--gc-sections,--undefined=dp10_spi_init,--undefined=dp10_spi_read,--undefined=dp10_nor_configure,--undefined=dp10_pump_configure,--undefined=dp10_st7735_row,-Map,"$out/frontend.map" -T "$script_dir/size-only.ld" "$out/combined.o" "$out"/real_*.o "$out"/front_*.o "$out"/weak_*.o -lgcc -o "$out/frontend.elf"
-printf 'FRONTEND native-table experiment (not runnable):\n'
+"$CSKY_PREFIX-gcc" -mcpu=ck803s -mlittle-endian -mno-high-registers -msoft-float -nostdlib -nostartfiles -Wl,--gc-sections,--undefined=dp10_spi_init,--undefined=dp10_spi_read,--undefined=dp10_nor_configure,--undefined=dp10_pump_configure,--undefined=dp10_st7735_row,--undefined=ovl_tab_MENU,--undefined=ovl_tab_WI,--undefined=ovl_tab_FINALE,--undefined=ovl_tab_SAVEG,-Map,"$out/frontend.map" -T "$script_dir/size-only.ld" "$out/combined.o" "$out"/real_*.o "$out"/front_*.o "$out"/weak_*.o -lgcc -o "$out/frontend.elf"
+printf 'FRONTEND resident-dispatch experiment (not runnable):\n'
 "$CSKY_PREFIX-size" "$out/frontend.elf"
