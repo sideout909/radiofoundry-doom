@@ -3,18 +3,31 @@
 import contextlib
 import io
 import tempfile
+import zlib
 from pathlib import Path
 import write_game as w
 
 image=Path('/tmp/dp10-dmc-nor.img').read_bytes()
 class Fake:
     sector_op=True
-    def __init__(self,data): self.data=bytearray(data);self.writes=[];self.mismatch=False;self.dumps=0
+    def __init__(self,data): self.data=bytearray(data);self.writes=[];self.mismatch=False;self.dumps=0;self.passno=0
     def check_writable(self): pass
     def jedec(self,mem): return bytes.fromhex('c84018')
-    def dump(self,out,mem,start,end):
-        assert (mem,start,end)==('q128',w.START,w.START+w.SIZE)
-        self.dumps+=1;out.write(self.data if not self.mismatch or self.dumps!=2 else bytes(w.SIZE))
+    def check_id(self,mem,end=None): assert mem=='q128' and end==w.START+w.SIZE
+    def read_flash(self,mem,start,n):
+        assert mem=='q128' and w.START<=start and start+n<=w.START+w.SIZE
+        offset=start-w.START
+        if offset==0:self.passno+=1
+        block=bytearray(self.data[offset:offset+n])
+        if self.mismatch and self.passno==2 and offset==0:block[0]^=1
+        return bytes(block)
+    def sums(self,mem,start,count):
+        assert mem=='q128' and count==1
+        offset=start-w.START
+        self.dumps+=1
+        block=bytearray(self.data[offset:offset+4096])
+        if self.mismatch and self.passno==2 and offset==0:block[0]^=1
+        return [(zlib.crc32(block),False)]
     def write_flash(self,mem,start,data):
         assert mem=='q128' and w.START<=start<w.START+w.SIZE and len(data)==4096
         offset=start-w.START;self.data[offset:offset+len(data)]=data;self.writes.append(start)

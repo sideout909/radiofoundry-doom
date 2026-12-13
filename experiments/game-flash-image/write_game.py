@@ -2,10 +2,10 @@
 """Install the exact prepared E1M1 test image in a bounded DP10 Q128 region."""
 import argparse
 import hashlib
-import io
 import os
 from pathlib import Path
 import sys
+import zlib
 import serial
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -27,12 +27,23 @@ class GameRadio(stub.Radio):
             raise stub.DumpError(str(exc)) from exc
 
 def read_range(radio):
-    result = io.BytesIO()
-    radio.dump(result, 'q128', START, START + SIZE)
-    data = result.getvalue()
-    if len(data) != SIZE:
-        raise ValueError('incomplete data-flash read')
-    return data
+    # Use small independent requests instead of the large compressed stream:
+    # the latter lost framing during the first hardware backup attempt.
+    result = bytearray()
+    radio.check_id('q128', START + SIZE)
+    for sector in range(START, START + SIZE, stub.SECTOR):
+        block = bytearray()
+        for pos in range(sector, sector + stub.SECTOR, 256):
+            chunk = bytes(radio.read_flash('q128', pos, 256))
+            if len(chunk) != 256: raise ValueError(f'short read at {pos:#x}')
+            block.extend(chunk)
+        checks = radio.sums('q128', sector, 1)
+        if len(checks) != 1 or checks[0][0] != zlib.crc32(block):
+            raise ValueError(f'sector CRC mismatch at {sector:#x}')
+        result.extend(block)
+        if (sector - START + stub.SECTOR) % 0x20000 == 0:
+            print(f'Read {sector - START + stub.SECTOR:#x}/{SIZE:#x}', flush=True)
+    return bytes(result)
 
 def install(radio, image, backup_dir):
     if len(image) != SIZE or hashlib.sha256(image).hexdigest() != EXPECTED:
