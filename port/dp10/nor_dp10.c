@@ -2,6 +2,7 @@
 #include "nor_dp10.h"
 #include "nor.h"
 void dmc_fatal(const char *message);
+void dp10_nor_report(uint32_t offset,uint32_t length,uint32_t reason) __attribute__((weak));
 #define Q128_SIZE 0x1000000u
 static dp10_nor_reader read_device;
 static void *read_context;
@@ -16,6 +17,9 @@ bool dp10_nor_configure(dp10_nor_reader reader, void *context, uint32_t base)
 void nor_read(uint32_t offset, void *dst, uint32_t n)
 {
     if (!read_device || offset > NOR_SIZE || n > NOR_SIZE-offset || (n && !dst)) {
+        uint32_t reason=(!read_device?1u:0u)|(offset>NOR_SIZE?2u:0u)|
+                        (offset<=NOR_SIZE && n>NOR_SIZE-offset?4u:0u)|((n && !dst)?8u:0u);
+        if(dp10_nor_report)dp10_nor_report(offset,n,reason);
         dmc_fatal("invalid NOR read"); return;
     }
     if (n && !read_device(read_context,image_base+offset,dst,n)) {

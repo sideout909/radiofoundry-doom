@@ -10,3 +10,13 @@ void I_Error(char *message,...){
 }
 void dmc_fatal(const char *message){out("\r\nDOOM FATAL: ");out(message);out("\r\n");for(;;){}}
 void I_Quit(void){out("\r\nDOOM EXIT: POWER CYCLE\r\n");for(;;){}}
+
+static void hex(uint32_t v){
+    const char *digits="0123456789ABCDEF";char str[9];
+    for(unsigned i=0;i<8;++i)str[i]=digits[(v>>(28-4*i))&15u];
+    str[8]=0;out(str);
+}
+void dp10_nor_report(uint32_t offset,uint32_t length,uint32_t reason){
+    out("\r\nNOR READ offset=");hex(offset);out(" length=");hex(length);
+    out(" reason=");hex(reason);out("\r\n");
+}
