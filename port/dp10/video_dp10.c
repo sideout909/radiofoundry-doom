@@ -5,6 +5,8 @@
 #include "r_strip.h"
 #include "doomstat.h"
 #include "display_pump.h"
+#include "i_timer.h"
+#include <stdint.h>
 byte *I_VideoBuffer;
 void I_InitGraphics(void){}
 void I_StartFrame(void){
@@ -19,4 +21,17 @@ void I_StartFrame(void){
 void I_UpdateNoBlit(void){}
 void I_SetPalette(int palette){R_PaletteChanged();pal_read(palette,pump_lut);}
 /* Frontend and HUD can leave a pump window open after their last strip. */
-void I_FinishUpdate(void){R_PumpIdle();}
+void I_FinishUpdate(void){
+    static uint32_t started,frames;static int initialized;
+    R_PumpIdle();
+    uint32_t now=(uint32_t)I_GetTimeMS();
+    if(!initialized){started=now;initialized=1;}
+    ++frames;
+    uint32_t elapsed=now-started;
+    if(elapsed>=1000u){
+        unsigned fps=(unsigned)((uint64_t)frames*1000u/elapsed);
+        dp10_pump_set_fps(gamestate==GS_LEVEL,fps);
+        frames=0;started=now;
+    }
+    if(gamestate!=GS_LEVEL)dp10_pump_set_fps(false,0);
+}

@@ -10,14 +10,6 @@ dmc_set_t dmc_set;
 volatile pad_t dmc_pad;
 int II_PadAxis(int value,int maximum){(void)value;(void)maximum;return 0;}
 void I_Tactile(int on,int off,int total){(void)on;(void)off;(void)total;}
-void I_InitSound(boolean prefix){(void)prefix;}
-void I_UpdateSound(void){}
-int I_GetSfxLumpNum(sfxinfo_t *s){(void)s;return 0;}
-int I_StartSound(sfxinfo_t *s,int channel,int volume,int separation){(void)s;(void)volume;(void)separation;return channel;}
-void I_StopSound(int handle){(void)handle;}
-boolean I_SoundIsPlaying(int handle){(void)handle;return false;}
-void I_UpdateSoundParams(int handle,int volume,int separation){(void)handle;(void)volume;(void)separation;}
-void snd_volume(int volume){(void)volume;}
 int settings_save(const void *data,uint32_t size,uint16_t version){(void)data;(void)size;(void)version;return -1;}
 int G_SaveUsable(void){return SAVE_ENOFILE;}
 int G_SaveHeader(int slot,dmc_save_hdr_t *header){(void)slot;(void)header;return SAVE_ENOFILE;}

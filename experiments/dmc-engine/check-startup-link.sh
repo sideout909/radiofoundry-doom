@@ -25,7 +25,7 @@ workspace=$(cd "$script_dir/../../../.." && pwd)
 # Partial DP10 integration: weaken placeholder symbols so real adapters override them.
 # The entry, front end, allocator, framebuffer layout and several services remain stubs.
 project=$(cd "$script_dir/../.." && pwd)
-for part in input_dp10 input_engine i_dp10 time_dp10 nor_dp10 spi_read display_pump display_st7735 zone_dp10 level_cache cache_layout board_dp10 errors_dp10 video_dp10 runtime_dp10 memory_dp10; do
+for part in input_dp10 input_engine i_dp10 time_dp10 nor_dp10 spi_read display_pump display_st7735 zone_dp10 level_cache cache_layout board_dp10 errors_dp10 video_dp10 runtime_dp10 memory_dp10 speaker_dp10 sound_synth sound_engine volume_dp10; do
  "$CSKY_PREFIX-gcc" -mcpu=ck803s -mlittle-endian -mno-high-registers -msoft-float -fwrapv -fsigned-char -std=gnu11 -Os -DDMC_FW -ffunction-sections -fdata-sections -ffreestanding -fno-builtin -fno-common "${includes[@]}" -I"$project/drivers/display/st7735" -c "$project/port/dp10/$part.c" -o "$out/real_$part.o"
 done
 # Native overlay tables for frontend size investigation only (not hardware firmware).
@@ -38,6 +38,8 @@ for src in "$DMC_SOURCE/port/game/libc_dmc.c" "$DMC_SOURCE/platform/text.c"; do
  part=$(basename "$src" .c)
  "$CSKY_PREFIX-gcc" -mcpu=ck803s -mlittle-endian -mno-high-registers -msoft-float -fwrapv -fsigned-char -std=gnu11 -Os -DDMC_FW -ffunction-sections -fdata-sections -ffreestanding -fno-common "${includes[@]}" -c "$src" -o "$out/real_upstream_$part.o"
 done
+# Retain the upstream PC-speaker sequencer, but supply DP10's I_* sound hooks.
+"$CSKY_PREFIX-gcc" -mcpu=ck803s -mlittle-endian -mno-high-registers -msoft-float -fwrapv -fsigned-char -std=gnu11 -Os -DDMC_FW -ffunction-sections -fdata-sections -ffreestanding -fno-common "${includes[@]}" -DI_InitSound=pcs_unused_init -DI_UpdateSound=pcs_unused_update -DI_GetSfxLumpNum=pcs_unused_lump -DI_StartSound=pcs_unused_start -DI_StopSound=pcs_unused_stop -DI_SoundIsPlaying=pcs_unused_playing -DI_UpdateSoundParams=pcs_unused_params -c "$DMC_SOURCE/port/game/s_pcspk.c" -o "$out/real_pcspk.o"
 ref="$workspace/references/radiofoundry"
 "$CSKY_PREFIX-gcc" -mcpu=ck803s -mlittle-endian -mno-high-registers -msoft-float -Os -DDMC_FW -ffunction-sections -fdata-sections -ffreestanding -DHRC_XIP_DIVIDER=4 -I"$ref/hal" -I"$ref/platform/hrc7000" "${includes[@]}" -I"$project/port/dp10" -c "$project/port/dp10/startup_dp10.c" -o "$out/startup.o"
 "$CSKY_PREFIX-gcc" -mcpu=ck803s -mlittle-endian -mno-high-registers -msoft-float -Os -ffunction-sections -fdata-sections -ffreestanding -DHRC_XIP_DIVIDER=4 -I"$ref/hal" -I"$ref/platform/hrc7000" -c "$workspace/port/dp10_xip_option/clock.c" -o "$out/clock.o"

@@ -13,10 +13,11 @@ static uint8_t framebuffer[OUT_W*OUT_H];
 static dp10_display_row output_row;
 static void *output_context;
 static unsigned x_current,x_end,y_first,y_last,repeats;
-static bool opened,center_pages,full_redraw;
+static bool opened,center_pages,full_redraw,fps_enabled;
+static unsigned fps_value;
 static int source_y(unsigned y) {return (int)(y*IN_H/OUT_H)-(center_pages?20:0);}
 void dp10_pump_configure(dp10_display_row row,void *context) {
-    output_row=row; output_context=context; opened=false;center_pages=false;full_redraw=false;
+    output_row=row; output_context=context; opened=false;center_pages=false;full_redraw=false;fps_enabled=false;fps_value=0;
     for(unsigned i=0;i<OUT_W*OUT_H;++i)framebuffer[i]=0;
 }
 void dp10_pump_center_pages(bool enabled) {
@@ -24,6 +25,24 @@ void dp10_pump_center_pages(bool enabled) {
     if(center_pages==enabled)return;
     center_pages=enabled;full_redraw=true;
     for(unsigned i=0;i<OUT_W*OUT_H;++i)framebuffer[i]=0;
+}
+void dp10_pump_set_fps(bool enabled,unsigned fps) {
+    fps_enabled=enabled;fps_value=fps>99?99:fps;
+}
+static void fps_row(uint16_t *row,unsigned y) {
+    /* 3x5 glyphs, with one-pixel black border, in the upper-right corner. */
+    static const uint8_t glyph[13][5]={
+      {7,4,6,4,4},{6,5,6,4,4},{7,4,7,1,7},
+      {7,5,5,5,7},{2,6,2,2,7},{7,1,7,4,7},{7,1,7,1,7},
+      {5,5,7,1,1},{7,4,7,1,7},{7,4,7,5,7},{7,1,1,1,1},
+      {7,5,7,5,7},{7,5,7,1,7}
+    };
+    if(!fps_enabled || y>=7)return;
+    for(unsigned x=138;x<160;++x)row[x]=0;
+    if(y==0 || y==6)return;
+    unsigned chars[5]={0,1,2,3+fps_value/10,3+fps_value%10};
+    for(unsigned c=0;c<5;++c)for(unsigned x=0;x<3;++x)
+        if(glyph[chars[c]][y-1]&(4u>>x))row[139+c*4+x]=0xffff;
 }
 void pump_begin(int x0,int x1,int y0,int y1,int flags) {
     if(opened || !output_row || x0<0 || x1<x0 || x1>=(int)IN_W || y0<0 || y1<y0 || y1>=(int)IN_H || (flags & ~PUMP_DOUBLE)) {
@@ -60,6 +79,7 @@ void pump_end(void) {
         int sy=source_y(y);
         if(!full_redraw && (sy<(int)y_first || sy>(int)y_last))continue;
         for(unsigned x=0;x<OUT_W;++x)row[x]=pump_lut[framebuffer[y*OUT_W+x]];
+        fps_row(row,y);
         if(!output_row(output_context,y,row,OUT_W)){dmc_fatal("display output failed");return;}
     }
     full_redraw=false;

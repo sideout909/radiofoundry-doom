@@ -7,4 +7,6 @@ typedef bool (*dp10_display_row)(void *ctx,unsigned y,const uint16_t *pixels,uns
 void dp10_pump_configure(dp10_display_row row,void *context);
 /* Center 320x200 frontend pages within the 320x240 logical display. */
 void dp10_pump_center_pages(bool enabled);
+/* Draw a tiny FPS readout over gameplay rows; values above 99 are capped. */
+void dp10_pump_set_fps(bool enabled,unsigned fps);
 #endif

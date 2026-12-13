@@ -2,7 +2,7 @@
 
 A work-in-progress port of the original Doom experience to the Ruyage DP10 handheld radio. The goal is to show the original title screen, play the first level on the radio's full-color display, and use the D-pad and PTT as game controls.
 
-**Status: experimental RAM-loaded gameplay.** The menu and E1M1 have started on the radio; controls, stability, and performance still need testing. Sound is not implemented.
+**Status: experimental RAM-loaded gameplay.** The menu and E1M1 have started on the radio; controls, stability, and performance still need testing. A new experimental sound-effects and FPS-meter build is awaiting hardware testing.
 
 ## What works
 
