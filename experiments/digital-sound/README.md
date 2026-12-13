@@ -1,6 +1,6 @@
 # Digitized sound experiment
 
-The RAM engine can play 8 kHz mono shareware Doom effects from a separate pack at Q128 `0xc00000..0xc7ffff`. If the pack header is missing or a sound is unavailable, it falls back to the existing PC-speaker effects. Playback is single-channel and has not yet been tested on the radio. Music is not implemented. ADC1 controls speaker volume; disconnect the accessory cable after the RAM load to hear the internal speaker.
+The earlier experimental RAM engine could play 8 kHz mono shareware Doom effects from a separate pack at Q128 `0xc00000..0xc7ffff`. If the pack header is missing or a sound is unavailable, it falls back to the existing PC-speaker effects. Playback was single-channel; the owner reported 3–5 FPS and poor sound quality. The current RAM engine uses simple effects and does not read this pack. Music is not implemented. ADC1 controls speaker volume; disconnect the accessory cable after the RAM load to hear the internal speaker.
 
 Generate a private pack from the verified shareware IWAD and the generated `info.c` used to build the engine:
 

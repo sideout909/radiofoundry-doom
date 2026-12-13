@@ -4,9 +4,10 @@
 #include "dmc_fw.h"
 #include "fe.h"
 #include "pad.h"
+#include "platform.h"
 #include <stdint.h>
 int dmc_render=1;
-dmc_set_t dmc_set;
+dmc_set_t dmc_set={.sound=SND_HIGH};
 volatile pad_t dmc_pad;
 int II_PadAxis(int value,int maximum){(void)value;(void)maximum;return 0;}
 void I_Tactile(int on,int off,int total){(void)on;(void)off;(void)total;}

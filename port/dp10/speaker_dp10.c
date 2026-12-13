@@ -1,7 +1,7 @@
 /* GPL-2.0-or-later: experimental PC-speaker effects via DP10 PCM speaker. */
 #include "sound_synth.h"
 #include "volume_dp10.h"
-#include "spi_read.h"
+#include "platform.h"
 #include <stdbool.h>
 #include <stdint.h>
 #define R(a) (*(volatile uint32_t *)(uintptr_t)(a))
@@ -14,8 +14,7 @@
 static uint8_t tones[LIMIT];
 static dp10_synth synth;
 static bool ready,playing;
-static bool digital;
-static uint32_t pcm_address, pcm_left;
+static int sound_level=SND_HIGH;
 static void serial(const char *s){while(*s){unsigned n=1000000;while(!(R(0x1403007cu)&2u)&&--n){}if(!n)return;R(0x14030000u)=(uint8_t)*s++;}}
 static bool rf_off(void){return !(R(0x11000408u)&0x80u) && !(R(0x11000560u)&1u) && !((R(B)&R(B+4))&((1u<<3)|(1u<<23)));}
 static bool delay_ticks(uint32_t ticks){uint32_t start=R(0x14000018u),limit=12000000u;while(start-R(0x14000018u)<ticks && --limit){}return limit!=0;}
@@ -41,7 +40,7 @@ bool dp10_speaker_init(void){
     R(B)&=~(1u<<14); /* B21 low: tested DMR speaker route. */
     R(AUDIO)=(R(AUDIO)&0x7fffffffu)|0x80u;
     R(ADC)=0;
-    ready=true;serial("AUDIO READY: speaker effects, ADC1 volume\r\n");return true;
+    ready=true;serial("AUDIO READY: PC speaker effects, ADC1 volume\r\n");return true;
 fail:
     const uint32_t pins=(1u<<13)|(1u<<14)|(1u<<21);
     R(AUDIO)=audio&0x7fffffffu;R(B)=(R(B)&~pins)|(dr&pins);
@@ -57,15 +56,16 @@ static uint32_t volume(void){
     uint32_t raw=n?((R(ADC+0x30)>>16)&0x3ffu):0;R(ADC+0x0c)=bit;
     return raw>511?511:raw;
 }
-void snd_volume(int value){(void)value;}
+bool dp10_speaker_enabled(void){return sound_level!=SND_OFF;}
+void snd_volume(int value){
+    sound_level=value==SND_LOW?SND_LOW:value==SND_HIGH?SND_HIGH:SND_OFF;
+    if(sound_level==SND_OFF)playing=false;
+}
 void snd_play(const uint8_t *data,uint32_t n){
-    if(!ready || !data || !n){playing=false;return;}
+    if(!ready || !dp10_speaker_enabled() || !data || !n){playing=false;return;}
     if(n>LIMIT)n=LIMIT;
     for(uint32_t i=0;i<n;++i)tones[i]=data[i];
-    dp10_synth_start(&synth,tones,n);digital=false;playing=true;
-}
-void dp10_speaker_play_pcm(uint32_t address,uint32_t length){
-    pcm_address=address;pcm_left=length;digital=true;playing=ready && length;
+    dp10_synth_start(&synth,tones,n);playing=true;
 }
 void snd_stop(void){playing=false;}
 bool snd_busy(void){return playing;}
@@ -73,18 +73,12 @@ void dp10_speaker_service(void){
     if(!ready || !playing)return;
     if(!rf_off()){playing=false;ready=false;R(AUDIO)&=~0x80u;return;}
     uint32_t vol=volume();
+    if(sound_level==SND_LOW)vol/=2u;
     for(unsigned block=0;block<8 && playing;++block){
         uint32_t start=R(0x14000018u);unsigned timeout=4000000u;
         while((R(AUDIO)&0x80000000u) && start-R(0x14000018u)<84000u*30u && --timeout){}
         if(!timeout || (R(AUDIO)&0x80000000u)){playing=false;ready=false;R(AUDIO)&=~0x80u;serial("AUDIO FIFO TIMEOUT\r\n");return;}
-        int16_t pcm[32];bool more;
-        if(digital){
-            uint8_t bytes[32];unsigned count=pcm_left<32u?pcm_left:32u;
-            if(!dp10_spi_read(0,pcm_address,bytes,count)){playing=false;serial("AUDIO SAMPLE READ FAILED\r\n");return;}
-            pcm_address+=count;pcm_left-=count;
-            for(unsigned i=0;i<32;++i)pcm[i]=i<count?(int16_t)(((int)bytes[i]-128)*16):0;
-            more=pcm_left!=0;
-        }else more=dp10_synth_fill(&synth,pcm,32);
+        int16_t pcm[32];bool more=dp10_synth_fill(&synth,pcm,32);
         for(unsigned i=0;i<32;++i){
             int32_t sample=dp10_volume_scale(pcm[i],vol);
             uint16_t word=(uint16_t)(int16_t)sample;FIFO[2*i]=(uint8_t)word;FIFO[2*i+1]=(uint8_t)(word>>8);
