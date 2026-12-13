@@ -9,7 +9,7 @@ SECTIONS {
  .data : { *(.data*) } > RAM AT > FLASH
  .bss (NOLOAD) : { *(.bss*) *(COMMON) } > RAM
  . = ALIGN(16);
- .frame (NOLOAD) : { __frame_start = .; . += 15208; __frame_end = .; } > RAM
+ .frame (NOLOAD) : { . = ALIGN(16); __frame_start = .; . += 15208; __frame_end = .; } > RAM
  __frame_max = 15208;
  /* DMC uses the frame region as tic scratch between rendering passes. */
  PROVIDE(dmc_tic = __frame_start + 6912);

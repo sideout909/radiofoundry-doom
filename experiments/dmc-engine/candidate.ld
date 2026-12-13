@@ -9,7 +9,7 @@ SECTIONS {
  __data_load = LOADADDR(.data);
  .bss (NOLOAD) : { __bss_start = .; *(.bss*) *(COMMON) __bss_end = .; } > RAM
  . = ALIGN(16);
- .frame (NOLOAD) : { __frame_start = .; . += 15208; __frame_end = .; } > RAM
+ .frame (NOLOAD) : { . = ALIGN(16); __frame_start = .; . += 15208; __frame_end = .; } > RAM
  __frame_max = 15208;
  PROVIDE(dmc_tic = __frame_start + 6912);
  __stack_top = ORIGIN(RAM) + LENGTH(RAM);
