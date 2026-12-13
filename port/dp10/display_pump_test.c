@@ -30,6 +30,15 @@ int main(void) {
     pump_begin(0,3,0,3,0);pump_submit(cols,4);pump_end();assert(rows==3&&failures==0);
     rows=0;mode=5;dp10_pump_set_battery(true,7783);
     pump_begin(0,3,0,3,0);pump_submit(cols,4);pump_end();assert(rows==3&&failures==0);
+    /* The first menu composition snapshots the page, not its own later redraw. */
+    dp10_pump_set_battery(false,0);dp10_pump_set_fps(false,0);
+    rows=0;mode=2;dp10_pump_center_pages(true);
+    pump_begin(0,3,0,3,0);pump_submit(cols,4);pump_end();assert(rows==128);
+    uint8_t background[1];dp10_pump_menu_background(background,0,0,0,1);assert(background[0]==1);
+    rows=0;expected_y=11;uint8_t changed[16]={2,2,2,2,0,0,0,0,2,2,2,2,0,0,0,0};
+    pump_begin(0,3,0,3,0);pump_submit(changed,4);pump_end();
+    dp10_pump_menu_background(background,0,0,0,1);assert(background[0]==1);
+    dp10_pump_menu_reset();dp10_pump_menu_background(background,0,0,0,1);assert(background[0]==2);
     pump_begin(0,3,0,3,0);pump_submit(cols,5);assert(failures==1);
     return 0;
 }

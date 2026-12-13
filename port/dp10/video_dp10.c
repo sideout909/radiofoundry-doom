@@ -4,6 +4,7 @@
 #include "lcd.h"
 #include "r_strip.h"
 #include "doomstat.h"
+#include "m_menu.h"
 #include "display_pump.h"
 #include "i_timer.h"
 #include <stdint.h>
@@ -25,6 +26,7 @@ void I_SetPalette(int palette){R_PaletteChanged();pal_read(palette,pump_lut);}
 void I_FinishUpdate(void){
     static uint32_t started,frames;static int initialized;
     R_PumpIdle();
+    if(!menuactive)dp10_pump_menu_reset();
     uint32_t now=(uint32_t)I_GetTimeMS();
     if(!initialized){started=now;initialized=1;}
     ++frames;

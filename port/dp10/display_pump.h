@@ -11,4 +11,7 @@ void dp10_pump_center_pages(bool enabled);
 void dp10_pump_set_fps(bool enabled,unsigned fps);
 /* Battery voltage in millivolts; zero means the reading is unavailable. */
 void dp10_pump_set_battery(bool enabled,unsigned mv);
+/* Preserve the title page under the compact engine's transparent menu. */
+void dp10_pump_menu_reset(void);
+void dp10_pump_menu_background(uint8_t *out,int x0,int x1,int y0,int h);
 #endif
