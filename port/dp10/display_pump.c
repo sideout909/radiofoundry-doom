@@ -50,6 +50,8 @@ void pump_end(void) {
     if(!opened)return;
     uint16_t row[OUT_W]; opened=false;
     for(unsigned y=0;y<OUT_H;++y) {
+        unsigned sy=y*IN_H/OUT_H;
+        if(sy<y_first || sy>y_last)continue;
         for(unsigned x=0;x<OUT_W;++x)row[x]=pump_lut[framebuffer[y*OUT_W+x]];
         if(!output_row(output_context,y,row,OUT_W)){dmc_fatal("display output failed");return;}
     }
