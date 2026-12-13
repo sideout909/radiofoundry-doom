@@ -11,14 +11,14 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'stub'))
 import stubtool as rom
 LOAD = 0x10000
-EXPECTED = '80c2fb2c191a4ef22c9d5d2d1e9a1aec66b5555bdc1653a27ddf62f1782871a5'
+EXPECTED = '397d226187daaee1b0700d4326f522b06091903cfefabdb38910324bce3640ea'
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--port', default='/dev/ttyUSB2')
     args = ap.parse_args()
     image = (ROOT / 'experiments/dmc-engine/build-ram/engine.bin').read_bytes()
-    if len(image) != 123472 or hashlib.sha256(image).hexdigest() != EXPECTED:
+    if len(image) != 124048 or hashlib.sha256(image).hexdigest() != EXPECTED:
         raise RuntimeError('diagnostic image does not match the checked build')
     image += b'\xff' * (-len(image) % rom.BLOCK)
     if len(image) > 0x20000:
