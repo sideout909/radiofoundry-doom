@@ -30,19 +30,20 @@ void dp10_pump_set_fps(bool enabled,unsigned fps) {
     fps_enabled=enabled;fps_value=fps>99?99:fps;
 }
 static void fps_row(uint16_t *row,unsigned y) {
-    /* 3x5 glyphs, with one-pixel black border, in the upper-right corner. */
-    static const uint8_t glyph[13][5]={
-      {7,4,6,4,4},{6,5,6,4,4},{7,4,7,1,7},
-      {7,5,5,5,7},{2,6,2,2,7},{7,1,7,4,7},{7,1,7,1,7},
-      {5,5,7,1,1},{7,4,7,1,7},{7,4,7,5,7},{7,1,1,1,1},
-      {7,5,7,5,7},{7,5,7,1,7}
+    /* Two 5x7 digits with a black border; no tiny text to mistake for digits. */
+    static const uint8_t digit[10][7]={
+      {14,17,19,21,25,17,14},{4,12,4,4,4,4,14},
+      {14,17,1,2,4,8,31},{30,1,1,14,1,1,30},
+      {2,6,10,18,31,2,2},{31,16,16,30,1,1,30},
+      {14,16,16,30,17,17,14},{31,1,2,4,8,8,8},
+      {14,17,17,14,17,17,14},{14,17,17,15,1,1,14}
     };
-    if(!fps_enabled || y>=7)return;
-    for(unsigned x=138;x<160;++x)row[x]=0;
-    if(y==0 || y==6)return;
-    unsigned chars[5]={0,1,2,3+fps_value/10,3+fps_value%10};
-    for(unsigned c=0;c<5;++c)for(unsigned x=0;x<3;++x)
-        if(glyph[chars[c]][y-1]&(4u>>x))row[139+c*4+x]=0xffff;
+    if(!fps_enabled || y>=9)return;
+    for(unsigned x=145;x<160;++x)row[x]=0;
+    if(y==0 || y==8)return;
+    unsigned digits[2]={fps_value/10,fps_value%10};
+    for(unsigned c=0;c<2;++c)for(unsigned x=0;x<5;++x)
+        if(digit[digits[c]][y-1]&(16u>>x))row[146+c*6+x]=0xffff;
 }
 void pump_begin(int x0,int x1,int y0,int y1,int flags) {
     if(opened || !output_row || x0<0 || x1<x0 || x1>=(int)IN_W || y0<0 || y1<y0 || y1>=(int)IN_H || (flags & ~PUMP_DOUBLE)) {

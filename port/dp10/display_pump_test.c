@@ -10,7 +10,7 @@ static bool draw(void *ctx,unsigned y,const uint16_t *p,unsigned n) {
     if(mode==1 && y==0){assert(p[0]==9);assert(p[1]==7);assert(p[2]==0);}
     if(mode==3 && (y==0 || y==127)) assert(p[0]==0);
     if(mode==3 && y==11) assert(p[0]==7 && p[1]==9);
-    if(mode==4 && y==1) assert(p[138]==0 && p[139]==0xffff && p[140]==0xffff && p[141]==0xffff);
+    if(mode==4 && y==1) assert(p[145]==0 && p[148]==0xffff && p[152]==0xffff && p[156]==0xffff);
     return true;
 }
 int main(void) {
