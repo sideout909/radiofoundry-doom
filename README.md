@@ -39,3 +39,5 @@ The first experimental internal-flash installer and rollback procedure are docum
 ## License and credits
 
 This repository is based on RadioFoundry; the Doom engine and components carry their own licenses. See the upstream repositories and individual source headers for license and attribution details. Game assets are not covered by the engine's source license.
+
+A new [flash-to-RAM experiment](experiments/hybrid-engine/) boots from internal flash and copies the game to SRAM before starting; it also enables the DP10 keypad LEDs. It is built and awaiting its first hardware test.

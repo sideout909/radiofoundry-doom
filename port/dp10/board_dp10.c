@@ -16,6 +16,7 @@
 #define LCD_RESET (1u << 2)
 #define LCD_RD (1u << 6)
 #define BACKLIGHT (1u << 15)
+#define PWM1 0x140c0020u
 #define WIDTH 160u
 #define HEIGHT 128u
 static void gap(void)
@@ -114,6 +115,10 @@ bool dp10_board_init(void)
     if(!limit)return false;
     delay_ok=true;st7735_init(&panel);if(!delay_ok)return false;
     REG(GPIOA)|=BACKLIGHT;REG(GPIOA+4u)|=BACKLIGHT;REG(DIPLEX0)|=1u<<17;
+    /* DP10 RadioFoundry keypad light: PTA16 / PWM1 at 50% duty. */
+    REG(DIPLEX0)&=~(1u<<18);
+    REG(PWM1)=0x320u;REG(PWM1+4u)=5u;REG(PWM1+8u)=24000u;
+    REG(PWM1+12u)=12000u;REG(PWM1)=0x324u;REG(PWM1)=0x325u;
     dp10_pump_configure(dp10_st7735_row,(void *)&panel);
     if(!dp10_spi_init() || !dp10_nor_configure(dp10_spi_read,0,0x800000u))return false;
     return true;

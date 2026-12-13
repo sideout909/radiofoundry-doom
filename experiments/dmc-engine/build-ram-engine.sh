@@ -6,8 +6,9 @@ set -eu
 : "${CSKY_PREFIX:?Set CSKY_PREFIX to the C-SKY toolchain prefix}"
 case "${DP10_LINK_MODE:-ram}" in
  ram) link_name=ram-engine; build_name=build-ram; startup_flags=() ;;
+ hybrid) link_name=ram-engine; build_name=build-hybrid-ram; startup_flags=(-DDP10_XIP) ;;
  xip) link_name=xip-engine; build_name=build-xip; startup_flags=(-DDP10_XIP) ;;
- *) echo 'DP10_LINK_MODE must be ram or xip' >&2; exit 1 ;;
+ *) echo 'DP10_LINK_MODE must be ram, hybrid or xip' >&2; exit 1 ;;
 esac
 out=$(mktemp -d)
 trap 'rm -r "$out"' EXIT
