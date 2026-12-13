@@ -2,14 +2,14 @@
 
 A work-in-progress port of the original Doom experience to the Ruyage DP10 handheld radio. The goal is to show the original title screen, play the first level on the radio's full-color display, and use the D-pad and PTT as game controls.
 
-**Status: hardware bring-up and engine porting. The game is not playable on the radio yet.**
+**Status: experimental RAM-loaded gameplay.** The menu and E1M1 have started on the radio; controls, stability, and performance still need testing. Sound is not implemented.
 
 ## What works
 
 - The 160×128 display shows the original Doom shareware title image, streamed from the radio's 16 MB data-flash chip.
 - The D-pad and PTT work while the screen is updating. PTT is used as an input in the test; the test does not request transmission.
 - A full-screen synthetic animation rendered at 80×64 and scaled to the display measured approximately 24 fps with the faster clock configuration. Doom performance remains to be measured.
-- A compact Doom engine candidate has run the original shareware E1M1 level on a host computer. It has not yet been adapted to the radio.
+- The compact Doom engine has started the original shareware E1M1 on the radio from RAM. One initial attempt on the easiest skill returned to the title and needs investigation.
 
 See [the hardware experiments](experiments/) for source, build instructions, results and limits. The tests are separate from the installed radio firmware and most load through the boot ROM into RAM. The title-streaming test requires a separately prepared image on data flash.
 

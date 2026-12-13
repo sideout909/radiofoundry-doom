@@ -17,3 +17,5 @@ Hardware result (2026-12-12): after record-cache initialization was added, the R
 The latest revision centers the 320×200 title, credits and other non-level pages within the panel, leaving equal black borders. In-level view and HUD retain their 320×240 scaling. This revision has host mapping tests but awaits hardware confirmation.
 
 Hardware result: the owner reported the centered page layout looked much better. This confirms the visual improvement to the title/pages; it does not independently confirm level gameplay or control behavior.
+
+Gameplay result (2026-12-12): the owner confirmed that the menu worked and a higher difficulty started E1M1 on the radio. The first attempt on “I'm too young to die” returned to the title; cause and reproducibility are not yet known. No sound is implemented. Controls, frame rate, stability and other difficulty choices still need systematic checks.
