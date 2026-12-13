@@ -9,4 +9,6 @@ void dp10_pump_configure(dp10_display_row row,void *context);
 void dp10_pump_center_pages(bool enabled);
 /* Draw a tiny FPS readout over gameplay rows; values above 99 are capped. */
 void dp10_pump_set_fps(bool enabled,unsigned fps);
+/* Battery voltage in millivolts; zero means the reading is unavailable. */
+void dp10_pump_set_battery(bool enabled,unsigned mv);
 #endif

@@ -28,6 +28,9 @@ __attribute__((noreturn)) void dp10_start(void){
     put("\r\nDP10 DOOM CANDIDATE START\r\n");
     I_InitTimer();
     if(!dp10_board_init()){put("BOARD INIT FAILED\r\n");for(;;){}}
+#ifdef DP10_XIP
+    dp10_board_splash();
+#endif
     /* Upstream sets the record cache before any title/menu asset lookup.
        The frame reservation is 4-byte aligned and cache/arena bounds are
        checked by the experimental linker script. */

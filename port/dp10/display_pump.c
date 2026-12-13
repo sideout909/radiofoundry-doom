@@ -13,11 +13,11 @@ static uint8_t framebuffer[OUT_W*OUT_H];
 static dp10_display_row output_row;
 static void *output_context;
 static unsigned x_current,x_end,y_first,y_last,repeats;
-static bool opened,center_pages,full_redraw,fps_enabled;
-static unsigned fps_value;
+static bool opened,center_pages,full_redraw,fps_enabled,battery_enabled;
+static unsigned fps_value,battery_tenths;
 static int source_y(unsigned y) {return (int)(y*IN_H/OUT_H)-(center_pages?20:0);}
 void dp10_pump_configure(dp10_display_row row,void *context) {
-    output_row=row; output_context=context; opened=false;center_pages=false;full_redraw=false;fps_enabled=false;fps_value=0;
+    output_row=row; output_context=context; opened=false;center_pages=false;full_redraw=false;fps_enabled=false;battery_enabled=false;fps_value=0;battery_tenths=0;
     for(unsigned i=0;i<OUT_W*OUT_H;++i)framebuffer[i]=0;
 }
 void dp10_pump_center_pages(bool enabled) {
@@ -29,21 +29,36 @@ void dp10_pump_center_pages(bool enabled) {
 void dp10_pump_set_fps(bool enabled,unsigned fps) {
     fps_enabled=enabled;fps_value=fps>99?99:fps;
 }
-static void fps_row(uint16_t *row,unsigned y) {
-    /* Two 5x7 digits with a black border; no tiny text to mistake for digits. */
-    static const uint8_t digit[10][7]={
+void dp10_pump_set_battery(bool enabled,unsigned mv) {
+    battery_enabled=enabled && mv && mv<9950u;
+    battery_tenths=(mv+50u)/100u;
+}
+static const uint8_t digit[10][7]={
       {14,17,19,21,25,17,14},{4,12,4,4,4,4,14},
       {14,17,1,2,4,8,31},{30,1,1,14,1,1,30},
       {2,6,10,18,31,2,2},{31,16,16,30,1,1,30},
       {14,16,16,30,17,17,14},{31,1,2,4,8,8,8},
       {14,17,17,14,17,17,14},{14,17,17,15,1,1,14}
-    };
+};
+static void fps_row(uint16_t *row,unsigned y) {
     if(!fps_enabled || y>=9)return;
     for(unsigned x=145;x<160;++x)row[x]=0;
     if(y==0 || y==8)return;
     unsigned digits[2]={fps_value/10,fps_value%10};
     for(unsigned c=0;c<2;++c)for(unsigned x=0;x<5;++x)
         if(digit[digits[c]][y-1]&(16u>>x))row[146+c*6+x]=0xffff;
+}
+static void battery_row(uint16_t *row,unsigned y) {
+    static const uint8_t v[7]={17,17,17,17,17,10,4};
+    if(!battery_enabled || y>=9)return;
+    for(unsigned x=0;x<23;++x)row[x]=0;
+    if(y==0 || y==8)return;
+    for(unsigned x=0;x<5;++x){
+        if(digit[battery_tenths/10u][y-1]&(16u>>x))row[1+x]=0xffff;
+        if(digit[battery_tenths%10u][y-1]&(16u>>x))row[10+x]=0xffff;
+        if(v[y-1]&(16u>>x))row[16+x]=0xffff;
+    }
+    if(y==7)row[8]=0xffff;
 }
 void pump_begin(int x0,int x1,int y0,int y1,int flags) {
     if(opened || !output_row || x0<0 || x1<x0 || x1>=(int)IN_W || y0<0 || y1<y0 || y1>=(int)IN_H || (flags & ~PUMP_DOUBLE)) {
@@ -81,6 +96,7 @@ void pump_end(void) {
         if(!full_redraw && (sy<(int)y_first || sy>(int)y_last))continue;
         for(unsigned x=0;x<OUT_W;++x)row[x]=pump_lut[framebuffer[y*OUT_W+x]];
         fps_row(row,y);
+        battery_row(row,y);
         if(!output_row(output_context,y,row,OUT_W)){dmc_fatal("display output failed");return;}
     }
     full_redraw=false;

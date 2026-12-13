@@ -4,6 +4,11 @@ set -eu
 : "${DMC_SOURCE:?Set DMC_SOURCE to the pinned DMC100-Doom checkout}"
 : "${DMC_GEN:?Set DMC_GEN to converter-generated headers and tables}"
 : "${CSKY_PREFIX:?Set CSKY_PREFIX to the C-SKY toolchain prefix}"
+case "${DP10_LINK_MODE:-ram}" in
+ ram) link_name=ram-engine; build_name=build-ram; startup_flags=() ;;
+ xip) link_name=xip-engine; build_name=build-xip; startup_flags=(-DDP10_XIP) ;;
+ *) echo 'DP10_LINK_MODE must be ram or xip' >&2; exit 1 ;;
+esac
 out=$(mktemp -d)
 trap 'rm -r "$out"' EXIT
 includes=(-I"$DMC_SOURCE/engine/stub/include" -I"$DMC_SOURCE/engine" -I"$DMC_SOURCE/port/data" -I"$DMC_SOURCE/port/render" -I"$DMC_SOURCE/port/obj" -I"$DMC_SOURCE/port/math" -I"$DMC_SOURCE/platform" -I"$DMC_SOURCE/port/game" -I"$DMC_SOURCE/port/ovl" -I"$DMC_GEN")
@@ -25,7 +30,7 @@ workspace=$(cd "$script_dir/../../../.." && pwd)
 # Partial DP10 integration: weaken placeholder symbols so real adapters override them.
 # The entry, front end, allocator, framebuffer layout and several services remain stubs.
 project=$(cd "$script_dir/../.." && pwd)
-for part in input_dp10 input_engine i_dp10 time_dp10 nor_dp10 spi_read display_pump display_st7735 zone_dp10 level_cache cache_layout board_dp10 errors_dp10 video_dp10 runtime_dp10 memory_dp10 speaker_dp10 sound_synth sound_engine volume_dp10; do
+for part in input_dp10 input_engine i_dp10 time_dp10 nor_dp10 spi_read display_pump display_st7735 zone_dp10 level_cache cache_layout board_dp10 errors_dp10 video_dp10 runtime_dp10 memory_dp10 speaker_dp10 sound_synth sound_engine volume_dp10 battery_dp10; do
  "$CSKY_PREFIX-gcc" -mcpu=ck803s -mlittle-endian -mno-high-registers -msoft-float -fwrapv -fsigned-char -std=gnu11 -Os -DDMC_FW -ffunction-sections -fdata-sections -ffreestanding -fno-builtin -fno-common "${includes[@]}" -I"$project/drivers/display/st7735" -c "$project/port/dp10/$part.c" -o "$out/real_$part.o"
 done
 # Native overlay tables for frontend size investigation only (not hardware firmware).
@@ -41,19 +46,19 @@ done
 # Retain the upstream PC-speaker sequencer, but supply DP10's I_* sound hooks.
 "$CSKY_PREFIX-gcc" -mcpu=ck803s -mlittle-endian -mno-high-registers -msoft-float -fwrapv -fsigned-char -std=gnu11 -Os -DDMC_FW -ffunction-sections -fdata-sections -ffreestanding -fno-common "${includes[@]}" -DI_InitSound=pcs_unused_init -DI_UpdateSound=pcs_unused_update -DI_GetSfxLumpNum=pcs_unused_lump -DI_StartSound=pcs_unused_start -DI_StopSound=pcs_unused_stop -DI_SoundIsPlaying=pcs_unused_playing -DI_UpdateSoundParams=pcs_unused_params -c "$DMC_SOURCE/port/game/s_pcspk.c" -o "$out/real_pcspk.o"
 ref="$workspace/references/radiofoundry"
-"$CSKY_PREFIX-gcc" -mcpu=ck803s -mlittle-endian -mno-high-registers -msoft-float -Os -DDMC_FW -ffunction-sections -fdata-sections -ffreestanding -DHRC_XIP_DIVIDER=4 -I"$ref/hal" -I"$ref/platform/hrc7000" "${includes[@]}" -I"$project/port/dp10" -c "$project/port/dp10/startup_dp10.c" -o "$out/startup.o"
+"$CSKY_PREFIX-gcc" -mcpu=ck803s -mlittle-endian -mno-high-registers -msoft-float -Os -DDMC_FW -ffunction-sections -fdata-sections -ffreestanding -DHRC_XIP_DIVIDER=4 "${startup_flags[@]}" -I"$ref/hal" -I"$ref/platform/hrc7000" "${includes[@]}" -I"$project/port/dp10" -c "$project/port/dp10/startup_dp10.c" -o "$out/startup.o"
 "$CSKY_PREFIX-gcc" -mcpu=ck803s -mlittle-endian -mno-high-registers -msoft-float -Os -ffunction-sections -fdata-sections -ffreestanding -DHRC_XIP_DIVIDER=4 -I"$ref/hal" -I"$ref/platform/hrc7000" -c "$workspace/port/dp10_xip_option/clock.c" -o "$out/clock.o"
 "$CSKY_PREFIX-gcc" -mcpu=ck803s -mlittle-endian -mno-high-registers -msoft-float -c "$project/port/dp10/start.S" -o "$out/start.o"
 "$CSKY_PREFIX-gcc" -mcpu=ck803s -mlittle-endian -mno-high-registers -msoft-float -Os -ffunction-sections -fdata-sections -ffreestanding -I"$project/drivers/display/st7735" -c "$project/drivers/display/st7735/st7735.c" -o "$out/display.o"
-"$CSKY_PREFIX-gcc" -mcpu=ck803s -mlittle-endian -mno-high-registers -msoft-float -nostdlib -nostartfiles -Wl,--gc-sections,--undefined=dp10_spi_init,--undefined=dp10_spi_read,--undefined=dp10_nor_configure,--undefined=dp10_pump_configure,--undefined=dp10_st7735_row,--undefined=ovl_tab_MENU,--undefined=ovl_tab_WI,--undefined=ovl_tab_FINALE,--undefined=ovl_tab_SAVEG,--undefined=ovl_cnt_MENU,--undefined=ovl_cnt_WI,--undefined=ovl_cnt_FINALE,--undefined=ovl_cnt_SAVEG,-Map,"$out/frontend.map" -T "$script_dir/ram-engine.ld" "$out/start.o" "$out/startup.o" "$out/clock.o" "$out/display.o" "$out/combined.o" "$out"/real_*.o "$out"/front_*.o -lgcc -o "$out/frontend.elf"
-printf 'RAM ENGINE EXPERIMENT (NOT PROGRAM FLASH):\n'
+"$CSKY_PREFIX-gcc" -mcpu=ck803s -mlittle-endian -mno-high-registers -msoft-float -nostdlib -nostartfiles -Wl,--gc-sections,--undefined=dp10_spi_init,--undefined=dp10_spi_read,--undefined=dp10_nor_configure,--undefined=dp10_pump_configure,--undefined=dp10_st7735_row,--undefined=ovl_tab_MENU,--undefined=ovl_tab_WI,--undefined=ovl_tab_FINALE,--undefined=ovl_tab_SAVEG,--undefined=ovl_cnt_MENU,--undefined=ovl_cnt_WI,--undefined=ovl_cnt_FINALE,--undefined=ovl_cnt_SAVEG,-Map,"$out/frontend.map" -T "$script_dir/$link_name.ld" "$out/start.o" "$out/startup.o" "$out/clock.o" "$out/display.o" "$out/combined.o" "$out"/real_*.o "$out"/front_*.o -lgcc -o "$out/frontend.elf"
+printf 'ENGINE EXPERIMENT (%s):\n' "$link_name"
 "$CSKY_PREFIX-size" "$out/frontend.elf"
 "$CSKY_PREFIX-nm" "$out/frontend.elf" | awk '$2 == "W" || $2 == "V" {print}'
-printf 'This build remains unvalidated on hardware; never flash this link.\n'
+printf 'This %s build remains unvalidated on hardware.\n' "$link_name"
 
-mkdir -p "$script_dir/build-ram"
-cp "$out/frontend.elf" "$script_dir/build-ram/engine.elf"
-cp "$out/frontend.map" "$script_dir/build-ram/engine.map"
-"$CSKY_PREFIX-objcopy" -O binary "$out/frontend.elf" "$script_dir/build-ram/engine.bin"
+mkdir -p "$script_dir/$build_name"
+cp "$out/frontend.elf" "$script_dir/$build_name/engine.elf"
+cp "$out/frontend.map" "$script_dir/$build_name/engine.map"
+"$CSKY_PREFIX-objcopy" -O binary "$out/frontend.elf" "$script_dir/$build_name/engine.bin"
 "$CSKY_PREFIX-size" "$out/frontend.elf"
-sha256sum "$script_dir/build-ram/engine.bin"
+sha256sum "$script_dir/$build_name/engine.bin"

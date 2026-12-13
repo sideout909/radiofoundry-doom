@@ -7,6 +7,7 @@
 #include "display_pump.h"
 #include "i_timer.h"
 #include <stdint.h>
+uint32_t dp10_battery_mv(void);
 byte *I_VideoBuffer;
 void I_InitGraphics(void){}
 void I_StartFrame(void){
@@ -31,7 +32,8 @@ void I_FinishUpdate(void){
     if(elapsed>=1000u){
         unsigned fps=(unsigned)((uint64_t)frames*1000u/elapsed);
         dp10_pump_set_fps(gamestate==GS_LEVEL,fps);
+        dp10_pump_set_battery(gamestate==GS_LEVEL,gamestate==GS_LEVEL?dp10_battery_mv():0);
         frames=0;started=now;
     }
-    if(gamestate!=GS_LEVEL)dp10_pump_set_fps(false,0);
+    if(gamestate!=GS_LEVEL){dp10_pump_set_fps(false,0);dp10_pump_set_battery(false,0);}
 }

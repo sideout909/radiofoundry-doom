@@ -86,6 +86,25 @@ static const st7735_t panel = {
     .bus = &bus, .type = 0, .width = WIDTH, .height = HEIGHT,
 };
 
+#include "splash_dp10.inc"
+void dp10_board_splash(void)
+{
+    uint16_t row[WIDTH];unsigned pos=0,left=0,color=0;
+    for(unsigned y=0;y<HEIGHT;++y){
+        for(unsigned x=0;x<WIDTH;++x){
+            if(y>=20 && y<100){
+                if(!left && pos<sizeof(splash_rle)){
+                    uint8_t run=splash_rle[pos++];left=(run>>3)+1u;color=run&7u;
+                }
+                row[x]=left?splash_palette[color]:0;
+                if(left)--left;
+            }else row[x]=0;
+        }
+        if(!dp10_st7735_row((void *)&panel,y,row,WIDTH))return;
+    }
+    for(unsigned i=0;i<10;++i)delay_ms(100);
+}
+
 bool dp10_board_init(void)
 {
     REG(GPIOC)|=LCD_RESET|LCD_RD;REG(GPIOC+4)|=LCD_RESET|LCD_RD;

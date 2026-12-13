@@ -1,14 +1,14 @@
-# Doom on the Ruyage DP10
+# RadioFoundry Doom
 
-A work-in-progress port of the original Doom experience to the Ruyage DP10 handheld radio. The goal is to show the original title screen, play the first level on the radio's full-color display, and use the D-pad and PTT as game controls.
+A work-in-progress Doom port for RadioFoundry radios, starting with the Ruyage DP10. It shows the original shareware title screen and runs the first level using the radio display, D-pad and PTT. The engine and game-data pipeline are shared; board-specific display, input, audio, clock and storage adapters live under `port/dp10/`. Other radios will need their own adapters and hardware testing.
 
-**Status: experimental RAM-loaded gameplay.** The menu and E1M1 have started on the radio; controls, stability, and performance still need testing. A new experimental sound-effects and FPS-meter build is awaiting hardware testing.
+**Status: playable experimental DP10 RAM build; internal-flash build awaiting its first hardware test.** The owner confirmed the menu, controls and E1M1 work and reported about 7–14 FPS with sound off. The XIP build adds a RadioFoundry splash and battery-voltage display.
 
 ## What works
 
 - The 160×128 display shows the original Doom shareware title image, streamed from the radio's 16 MB data-flash chip.
 - The D-pad and PTT work while the screen is updating. PTT is used as an input in the test; the test does not request transmission.
-- A full-screen synthetic animation rendered at 80×64 and scaled to the display measured approximately 24 fps with the faster clock configuration. Doom performance remains to be measured.
+- A full-screen synthetic animation rendered at 80×64 and scaled to the display measured approximately 24 fps with the faster clock configuration. This synthetic figure is not a Doom gameplay measurement.
 - The compact Doom engine has started the original shareware E1M1 on the radio from RAM. One initial attempt on the easiest skill returned to the title and needs investigation.
 
 See [the hardware experiments](experiments/) for source, build instructions, results and limits. The tests are separate from the installed radio firmware and most load through the boot ROM into RAM. The title-streaming test requires a separately prepared image on data flash.
@@ -33,7 +33,7 @@ The current hardware experiments use a C-SKY CK803S cross-toolchain and Python w
 git submodule update --init --recursive
 ```
 
-The radio-specific game build and installer do not exist yet. Don't flash an experiment unless its README identifies it as a reviewed hardware test for your device.
+The first experimental internal-flash installer and rollback procedure are documented in [the DP10 XIP experiment](experiments/xip-engine/). They are specific to the DP10 and require the locally generated engine and private backups.
 
 ## License and credits
 

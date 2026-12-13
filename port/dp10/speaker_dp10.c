@@ -14,7 +14,7 @@
 static uint8_t tones[LIMIT];
 static dp10_synth synth;
 static bool ready,playing;
-static int sound_level=SND_HIGH;
+static int sound_level=SND_OFF;
 static void serial(const char *s){while(*s){unsigned n=1000000;while(!(R(0x1403007cu)&2u)&&--n){}if(!n)return;R(0x14030000u)=(uint8_t)*s++;}}
 static bool rf_off(void){return !(R(0x11000408u)&0x80u) && !(R(0x11000560u)&1u) && !((R(B)&R(B+4))&((1u<<3)|(1u<<23)));}
 static bool delay_ticks(uint32_t ticks){uint32_t start=R(0x14000018u),limit=12000000u;while(start-R(0x14000018u)<ticks && --limit){}return limit!=0;}

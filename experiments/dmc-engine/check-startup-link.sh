@@ -25,7 +25,7 @@ workspace=$(cd "$script_dir/../../../.." && pwd)
 # Partial DP10 integration: weaken placeholder symbols so real adapters override them.
 # The entry, front end, allocator, framebuffer layout and several services remain stubs.
 project=$(cd "$script_dir/../.." && pwd)
-for part in input_dp10 input_engine i_dp10 time_dp10 nor_dp10 spi_read display_pump display_st7735 zone_dp10 level_cache cache_layout board_dp10 errors_dp10 video_dp10 runtime_dp10 memory_dp10 speaker_dp10 sound_synth sound_engine volume_dp10; do
+for part in input_dp10 input_engine i_dp10 time_dp10 nor_dp10 spi_read display_pump display_st7735 zone_dp10 level_cache cache_layout board_dp10 errors_dp10 video_dp10 runtime_dp10 memory_dp10 speaker_dp10 sound_synth sound_engine volume_dp10 battery_dp10; do
  "$CSKY_PREFIX-gcc" -mcpu=ck803s -mlittle-endian -mno-high-registers -msoft-float -fwrapv -fsigned-char -std=gnu11 -Os -DDMC_FW -ffunction-sections -fdata-sections -ffreestanding -fno-builtin -fno-common "${includes[@]}" -I"$project/drivers/display/st7735" -c "$project/port/dp10/$part.c" -o "$out/real_$part.o"
 done
 # Native overlay tables for frontend size investigation only (not hardware firmware).
