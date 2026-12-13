@@ -16,4 +16,4 @@ The local IWAD is shareware and only contains episode 1. The other Doom episodes
 
 ## Saves
 
-The compact engine supports four slots in a 64 KiB `SAVE.DAT`. The save-enabled DP10 build links that code and limits flash writes to the preallocated file's verified physical range. The owner reported that saves work and reached E1M3 without crashes on December 13, 2026. Save persistence across a power-cycle, interrupted writes, all slots and every level still need hardware testing. See [the save experiment](../../experiments/save-experiment/) for the implementation, host checks and recovery notes.
+The compact engine supports four slots in a 64 KiB `SAVE.DAT`. The save-enabled DP10 build links that code and limits flash writes to the preallocated file's verified physical range. On December 13, 2026, the owner reached E1M3 without crashes, saved, rebooted, started a new game and successfully restored the E1M3 save. Interrupted writes, all slots and every level still need hardware testing. See [the save experiment](../../experiments/save-experiment/) for the implementation, host checks and recovery notes.
