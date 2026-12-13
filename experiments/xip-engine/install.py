@@ -92,6 +92,18 @@ def check_radio(radio):
 
 def apply(radio, action, directory, image):
     check_radio(radio)
+    if action == 'resume':
+        before,after=load_pair(directory,image)
+        if (radio.verify('progmem',before[:APP_START],0) or
+                radio.verify('progmem',before[APP_END:],APP_END)):
+            raise ValueError('program outside the Doom application differs; no write performed')
+        print(f'Resuming Doom install in program sectors {APP_START:#x}..{APP_END:#x}.',flush=True)
+        radio.write_image(after[APP_START:APP_END],replace_stage=True,
+                          progress=lambda n,total: print(f'Writing sector {n+1}/{total}',flush=True))
+        if radio.verify('progmem',after,0):
+            raise ValueError('full-program CRC verification failed')
+        print('Full program flash verified by sector CRC. Data flash was not written.',flush=True)
+        return
     if action == 'install':
         print('Backing up 1 MiB program flash, two independent reads.', flush=True)
         before=read_program(radio); second=read_program(radio)
@@ -117,18 +129,23 @@ def apply(radio, action, directory, image):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('action',choices=('install','rollback'))
+    p.add_argument('action',choices=('install','rollback','resume'))
     p.add_argument('--port',default='/dev/ttyUSB2')
     p.add_argument('--directory',type=Path,required=True,help='private new backup directory (existing for rollback)')
     args=p.parse_args()
     image=reviewed_image()
     if args.action=='install' and args.directory.exists(): p.error('backup directory already exists')
-    if args.action=='rollback': load_pair(args.directory,image)
+    if args.action in ('rollback','resume'): load_pair(args.directory,image)
     stub.LED_RED=stub.LED_GREEN=255
     with stub.open_port(serial,args.port) as port:
         radio=stub.Radio(port)
-        print('Radio OFF; turn it on now for the RAM stub.',flush=True)
-        radio.start(wait=120);radio.configure()
+        if args.action=='resume':
+            print('Attaching to the running stub; keep the radio powered on.',flush=True)
+            radio.attach()
+        else:
+            print('Radio OFF; turn it on now for the RAM stub.',flush=True)
+            radio.start(wait=120)
+        radio.configure()
         apply(radio,args.action,args.directory,image)
     print('Power-cycle when finished.')
 

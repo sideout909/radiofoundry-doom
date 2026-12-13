@@ -19,10 +19,10 @@ class FakeRadio:
         assert mem=='progmem' and n==1
         return [(zlib.crc32(self.data[pos:pos+install.stub.SECTOR]),False)]
     def verify(self, mem, image, start):
-        assert mem=='progmem' and start==0
-        return [0] if self.bad_verify or self.data != image else []
+        assert mem=='progmem'
+        return [start] if self.bad_verify or self.data[start:start+len(image)] != image else []
     def write_image(self, payload, replace_stage=False, progress=None):
-        assert not replace_stage and len(payload)==install.APP_END-install.APP_START
+        assert len(payload)==install.APP_END-install.APP_START
         self.writes+=1
         self.data[install.APP_START:install.APP_END]=payload
 
@@ -55,5 +55,20 @@ class InstallerTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'bootloader'): install.target_image(before,image)
         with patch.object(install,'BOOT_SHA256',install.sha(before[:install.APP_START])):
             with self.assertRaisesRegex(ValueError,'application'): install.target_image(before,image[:-1])
+    def test_resume_partial_application_and_refuse_outside_changes(self):
+        image=install.reviewed_image(); before=bytes([0x76])*install.PROGRAM_SIZE
+        radio=FakeRadio(before)
+        with tempfile.TemporaryDirectory() as d, patch.object(install,'BOOT_SHA256',install.sha(before[:install.APP_START])), contextlib.redirect_stdout(io.StringIO()):
+            directory=Path(d)/'private'
+            after=install.target_image(before,image)
+            install.save_pair(directory,before,after)
+            radio.data[install.APP_START+123]=0x42
+            install.apply(radio,'resume',directory,image)
+            self.assertEqual(bytes(radio.data),after)
+            self.assertEqual(radio.writes,1)
+            radio.data[0]=0x42
+            with self.assertRaisesRegex(ValueError,'outside'):
+                install.apply(radio,'resume',directory,image)
+            self.assertEqual(radio.writes,1)
 
 if __name__=='__main__': unittest.main()
