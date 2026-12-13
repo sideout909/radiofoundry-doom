@@ -2,16 +2,17 @@
 
 A work-in-progress Doom port for RadioFoundry radios, starting with the Ruyage DP10. It shows the original shareware title screen and runs the first level using the radio display, D-pad and PTT. The engine and game-data pipeline are shared; board-specific display, input, audio, clock and storage adapters live under `port/dp10/`. Other radios will need their own adapters and hardware testing.
 
-**Status: playable experimental DP10 RAM build; internal-flash build awaiting its first hardware test.** The owner confirmed the menu, controls and E1M1 work and reported about 7–14 FPS with sound off. The XIP build adds a RadioFoundry splash and battery-voltage display.
+**Status: playable on the Ruyage DP10 from RAM and internal flash.** The owner confirmed that both builds run; the first internal-flash (XIP) build was noticeably slower than the RAM build. The RAM build reached an observed 7–14 FPS with sound off; no XIP FPS figure has been recorded yet.
 
 ## What works
 
 - The 160×128 display shows the original Doom shareware title image, streamed from the radio's 16 MB data-flash chip.
 - The D-pad and PTT work while the screen is updating. PTT is used as an input in the test; the test does not request transmission.
 - A full-screen synthetic animation rendered at 80×64 and scaled to the display measured approximately 24 fps with the faster clock configuration. This synthetic figure is not a Doom gameplay measurement.
-- The compact Doom engine has started the original shareware E1M1 on the radio from RAM. One initial attempt on the easiest skill returned to the title and needs investigation.
+- The compact Doom engine runs the original shareware E1M1 on the radio from RAM and from an internal-flash application. One initial attempt on the easiest skill returned to the title and needs investigation.
+- The experimental build has a RadioFoundry startup splash, an FPS meter, an estimated battery-voltage display and optional simple sound effects; sound starts off.
 
-See [the hardware experiments](experiments/) for source, build instructions, results and limits. The tests are separate from the installed radio firmware and most load through the boot ROM into RAM. The title-streaming test requires a separately prepared image on data flash.
+See [the hardware experiments](experiments/) for source, build instructions, results and limits. RAM tests load through the boot ROM without replacing the installed application; the XIP experiment installs Doom in program flash. Game assets are prepared locally and stored separately on data flash.
 
 ## Engine direction
 
@@ -23,7 +24,7 @@ Doom's engine source and game assets have separate licenses. This repository doe
 
 ## Radio data and recovery
 
-The 16 MB data-flash chip also holds radio data, potentially including calibration. The title test has already written a small region of that chip; a private backup of the overwritten sectors and earlier full backups are kept outside this repository. Keep backups, codeplugs, stock firmware and extracted codec material private. The experiments document what they write and what has actually been tested.
+The 16 MB data-flash chip also holds radio data, potentially including calibration. The experiments write reserved test regions of that chip; private backups of overwritten sectors and earlier full backups are kept outside this repository. Keep backups, codeplugs, stock firmware and extracted codec material private. The experiments document what they write and what has actually been tested.
 
 ## Building
 
