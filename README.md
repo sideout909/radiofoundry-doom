@@ -1,35 +1,59 @@
 # RadioFoundry Doom
 
-A work-in-progress Doom port for [RadioFoundry](https://github.com/sideout909/RadioFoundry) radios, starting with the Ruyage DP10. The owner has played through the first two Doom shareware levels and reached E1M3 on the radio using the D-pad and PTT. Other radios will need their own hardware adapters and testing.
+**Doom on a handheld radio.** A work-in-progress port for [RadioFoundry](https://github.com/sideout909/RadioFoundry) devices, starting with the Ruyage DP10.
 
-## Current status
+![Illustration of a Ruyage DP10 radio displaying simulated retro shooter gameplay](docs/assets/dp10-doom-hero.png)
 
-- The 160×128 color display shows the original shareware title, menu, gameplay and HUD. The keypad backlight works. D-pad controls movement, PTT fires, Select chooses or uses, and Back opens the menu.
-- Doom runs from SRAM after a small internal-flash launcher copies it there at power-on. The owner reported performance comparable to the original RAM-loaded build; the first build executing directly from internal flash felt slower. An earlier sound-off RAM measurement was approximately 7–14 FPS. These are observations, not controlled benchmarks.
-- Simple PC-speaker-style effects work through the internal speaker. Sound defaults to OFF; LOW and HIGH set its software level, and the physical knob controls volume. Sound reduces FPS. Original digitized effects were tried but reduced performance further; music is not implemented.
-- The gameplay display has an FPS counter and an estimated battery-voltage readout. The FPS figure assumes an 84 MHz timer; the voltage uses the DP10 board's existing ADC calibration.
-- The nine-map shareware build is installed. The owner reached E1M3 without crashes, saved, rebooted, started a new game, and successfully restored the E1M3 save with the [save-enabled build](experiments/save-experiment/). All nine map starts and an E1M1-to-E1M2 transition also passed host checks; later levels are not yet radio-confirmed.
+*Illustration based on the DP10 flasher artwork; the screen shows simulated gameplay.*
 
-The initial easiest-skill attempt once returned to the title; its cause is unknown. Later levels, long-term stability, the black menu’s idle return and remaining episode transitions still need radio testing. PTT is a game input; the game does not request RF transmission.
+## It runs!
 
-## Experiments and building
+The DP10 boots Doom from internal flash into RAM, displays the original shareware title, and plays levels from the first episode using the radio's own controls. On hardware, the owner has reached **E1M3 without crashes** and successfully restored a save after rebooting and starting a new game. The nine shareware maps have also started in host tests; the later levels still need radio playthroughs.
 
-The [episode experiment](experiments/e1-experiment/) contains the game-data image; the [save experiment](experiments/save-experiment/) contains the current save-enabled application and its bounded installer; [flash-to-RAM](experiments/hybrid-engine/), [direct flash](experiments/xip-engine/) and [RAM loader](experiments/ram-engine/) document earlier builds. See the [DP10 adapter notes](port/dp10/), [performance investigation](docs/performance/dp10-gameplay.md) and [levels and saves assessment](docs/planning/more-levels-and-saves.md). Earlier diagnostics under `experiments/` are historical, each with its own results and limits.
+| | DP10 status |
+| --- | --- |
+| Display | 160 × 128 color, with an FPS counter and estimated battery voltage |
+| Controls | D-pad for movement, PTT to fire, Select to choose/use, Back for the menu |
+| Storage | Game data on the radio's 16 MB external flash; four save slots |
+| Sound | Optional simple PC-speaker-style effects, controlled by the volume knob |
+| Performance | Around 7–14 FPS observed in the earlier RAM build with sound off |
 
-The build uses a C-SKY CK803S toolchain, Python with `pyserial`, a pinned [DMC100-Doom](third_party/dmc100-doom) engine and locally generated tables. Some scripts also depend on files in the enclosing DP10 development workspace; this is not yet a self-contained build for other radios. Fetch submodules with `git submodule update --init --recursive`. Reviewed installers pin exact binary hashes, so use the source revision and inputs specified by the experiment rather than assuming a newer build will match.
+The keypad backlight works. Sound reduces FPS, and music is not implemented. Digitized sound effects were tested but were slower than the simple effects. The FPS meter assumes an 84 MHz timer; the reported figure is an observation, not a controlled benchmark. PTT is used as an input and the game does not request RF transmission.
 
-## Layout
+## How it boots
 
-`port/dp10/` holds the Doom hardware adapters, `experiments/` contains builds and diagnostics, and `docs/` records design and test results. The other top-level directories retain RadioFoundry's shared platform, drivers, tools and documentation.
+The radio starts a small application from internal flash. That launcher copies the game into SRAM before running it. The first build that executed the game directly from internal flash worked but felt slower; the flash-to-RAM build returned to the earlier RAM-build feel. See the [performance investigation](docs/performance/dp10-gameplay.md) for measurements and open questions.
+
+## Try it or help build it
+
+This is an **experimental, device-specific port**, not a drop-in RadioFoundry release. The checked installers depend on locally generated files and exact image hashes.
+
+- [Current save-enabled build and installer](experiments/save-experiment/)
+- [Nine-level shareware data and installer](experiments/e1-experiment/)
+- [DP10 hardware adapters](port/dp10/)
+- [All experiments and hardware results](experiments/)
+- [More levels and saving notes](docs/planning/more-levels-and-saves.md)
+
+The build uses a C-SKY CK803S toolchain, Python with `pyserial`, a pinned [DMC100-Doom](third_party/dmc100-doom) engine and locally generated tables. Some scripts also depend on the enclosing DP10 development workspace; building for other radios will require their own hardware adapters and testing. Fetch submodules with:
+
+```sh
+git submodule update --init --recursive
+```
 
 ## Game data and recovery
 
-Game assets are separate from the engine source and are not distributed here. The episode build requires a locally supplied Doom 1.9 shareware IWAD; additional commercial episodes require appropriately licensed data and additional engine work. The radio's 16 MB data flash may contain settings or calibration. Keep stock firmware, extracted codec material, codeplugs and device backups private, and review each experiment's write range and rollback procedure before installing.
+Game assets are separate from engine source and are not distributed here. The episode build requires a locally supplied Doom 1.9 shareware IWAD. Additional commercial episodes require appropriately licensed data and more engine work.
+
+The radio's 16 MB data flash may contain settings or calibration. Review each experiment's write range and rollback procedure before installing, and keep stock firmware, extracted codec material, codeplugs and device backups private.
+
+## Layout
+
+`port/dp10/` contains the Doom hardware adapters, `experiments/` contains builds and diagnostics, and `docs/` records design and test results. Other top-level directories retain RadioFoundry's shared platform, drivers, tools and documentation.
 
 ## Acknowledgements
 
-The project builds on RadioFoundry, DMC100-Doom, and the original Doom engine and community work.
+RadioFoundry Doom builds on RadioFoundry, DMC100-Doom, the original Doom engine and community work. The hero illustration uses the DP10 flasher artwork as its device reference.
 
 ## License
 
-The project is based on RadioFoundry and uses DMC100-Doom; source components carry their own licenses. See their repositories and individual source headers. Doom game assets are not covered by the engine's source license.
+Source components carry their own licenses; see their repositories and individual source headers. Doom game assets are not covered by the engine's source license.
