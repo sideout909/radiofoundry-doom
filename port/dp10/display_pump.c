@@ -13,9 +13,16 @@ static uint8_t framebuffer[OUT_W*OUT_H];
 static dp10_display_row output_row;
 static void *output_context;
 static unsigned x_current,x_end,y_first,y_last,repeats;
-static bool opened;
+static bool opened,center_pages,full_redraw;
+static int source_y(unsigned y) {return (int)(y*IN_H/OUT_H)-(center_pages?20:0);}
 void dp10_pump_configure(dp10_display_row row,void *context) {
-    output_row=row; output_context=context; opened=false;
+    output_row=row; output_context=context; opened=false;center_pages=false;full_redraw=false;
+    for(unsigned i=0;i<OUT_W*OUT_H;++i)framebuffer[i]=0;
+}
+void dp10_pump_center_pages(bool enabled) {
+    if(opened){dmc_fatal("display mode change while open");return;}
+    if(center_pages==enabled)return;
+    center_pages=enabled;full_redraw=true;
     for(unsigned i=0;i<OUT_W*OUT_H;++i)framebuffer[i]=0;
 }
 void pump_begin(int x0,int x1,int y0,int y1,int flags) {
@@ -36,8 +43,8 @@ void pump_submit(const uint8_t *cols,int ncols) {
             if((sx&1u)==0) {
                 unsigned dx=sx/2;
                 for(unsigned y=0;y<OUT_H;++y) {
-                    unsigned sy=y*IN_H/OUT_H;
-                    if(sy>=y_first && sy<=y_last)framebuffer[y*OUT_W+dx]=cols[sy-y_first];
+                    int sy=source_y(y);
+                    if(sy>=(int)y_first && sy<=(int)y_last)framebuffer[y*OUT_W+dx]=cols[(unsigned)sy-y_first];
                 }
             }
         }
@@ -50,9 +57,10 @@ void pump_end(void) {
     if(!opened)return;
     uint16_t row[OUT_W]; opened=false;
     for(unsigned y=0;y<OUT_H;++y) {
-        unsigned sy=y*IN_H/OUT_H;
-        if(sy<y_first || sy>y_last)continue;
+        int sy=source_y(y);
+        if(!full_redraw && (sy<(int)y_first || sy>(int)y_last))continue;
         for(unsigned x=0;x<OUT_W;++x)row[x]=pump_lut[framebuffer[y*OUT_W+x]];
         if(!output_row(output_context,y,row,OUT_W)){dmc_fatal("display output failed");return;}
     }
+    full_redraw=false;
 }

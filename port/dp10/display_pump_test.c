@@ -8,6 +8,8 @@ static bool draw(void *ctx,unsigned y,const uint16_t *p,unsigned n) {
     (void)ctx;assert(n==160);assert(y==expected_y+rows++);
     if(mode==0 && y==0){assert(p[0]==7);assert(p[1]==9);assert(p[2]==0);}
     if(mode==1 && y==0){assert(p[0]==9);assert(p[1]==7);assert(p[2]==0);}
+    if(mode==3 && (y==0 || y==127)) assert(p[0]==0);
+    if(mode==3 && y==11) assert(p[0]==7 && p[1]==9);
     return true;
 }
 int main(void) {
@@ -18,6 +20,10 @@ int main(void) {
     pump_begin(0,3,0,3,PUMP_DOUBLE);pump_submit(two,2);pump_end();assert(rows==3&&failures==0);
     rows=0;mode=2;expected_y=64;
     pump_begin(0,3,120,123,0);pump_submit(cols,4);pump_end();assert(rows==3&&failures==0);
+    rows=0;mode=3;expected_y=0;dp10_pump_center_pages(true);
+    pump_begin(0,3,0,3,0);pump_submit(cols,4);pump_end();assert(rows==128&&failures==0);
+    rows=0;mode=2;expected_y=0;dp10_pump_center_pages(false);
+    pump_begin(0,3,0,3,0);pump_submit(cols,4);pump_end();assert(rows==128&&failures==0);
     pump_begin(0,3,0,3,0);pump_submit(cols,5);assert(failures==1);
     return 0;
 }

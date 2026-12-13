@@ -5,4 +5,6 @@
 /* Called on pump_end with one RGB565 row at a time. */
 typedef bool (*dp10_display_row)(void *ctx,unsigned y,const uint16_t *pixels,unsigned count);
 void dp10_pump_configure(dp10_display_row row,void *context);
+/* Center 320x200 frontend pages within the 320x240 logical display. */
+void dp10_pump_center_pages(bool enabled);
 #endif
