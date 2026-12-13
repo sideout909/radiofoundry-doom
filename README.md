@@ -8,9 +8,9 @@ A work-in-progress Doom port for [RadioFoundry](https://github.com/sideout909/Ra
 - Doom runs from SRAM after a small internal-flash launcher copies it there at power-on. The owner reported performance comparable to the original RAM-loaded build; the first build executing directly from internal flash felt slower. An earlier sound-off RAM measurement was approximately 7–14 FPS. These are observations, not controlled benchmarks.
 - Simple PC-speaker-style effects work through the internal speaker. Sound defaults to OFF; LOW and HIGH set its software level, and the physical knob controls volume. Sound reduces FPS. Original digitized effects were tried but reduced performance further; music is not implemented.
 - The gameplay display has an FPS counter and an estimated battery-voltage readout. The FPS figure assumes an 84 MHz timer; the voltage uses the DP10 board's existing ADC calibration.
-- A nine-map shareware episode build was **being installed on December 13, 2026**; completion has not yet been reported. On the host, all nine maps started and a forced E1M1 exit advanced through intermission to E1M2. Hardware completion, playability and the new black title menu with a 10-second idle return are not yet confirmed. Saving remains disabled, though space is reserved for four saves.
+- The nine-map shareware build was installed, and the owner confirmed the transition from E1M1 into E1M2. All nine map starts and an E1M1-to-E1M2 transition also passed host checks; later maps are not yet radio-confirmed. The installed build cannot save. A [save/load candidate](experiments/save-experiment/) is prepared but not yet radio-tested.
 
-The initial easiest-skill attempt once returned to the title; its cause is unknown. Later levels, long-term stability, the new menu and full-episode transitions still need radio testing. PTT is a game input; the game does not request RF transmission.
+The initial easiest-skill attempt once returned to the title; its cause is unknown. Later levels, long-term stability, the black menu’s idle return and remaining episode transitions still need radio testing. PTT is a game input; the game does not request RF transmission.
 
 ## Experiments and building
 

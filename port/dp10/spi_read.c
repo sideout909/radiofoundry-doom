@@ -36,3 +36,13 @@ bool dp10_spi_read(void *unused,uint32_t address,uint8_t *out,size_t n) {
     if(address>Q128_SIZE || n>Q128_SIZE-address || (n && !out))return false;
     return !n || command(3,address,out,n);
 }
+
+bool dp10_spi_transaction(void *unused,const uint8_t *tx,size_t txlen,uint8_t *rx,size_t rxlen) {
+    (void)unused;
+    if(!tx || !txlen || (rxlen && !rx))return false;
+    uint8_t discard;bool ok=true;
+    R(SSI+0x10)=1;R(GPIOA)&=~(1u<<18);
+    while(txlen-- && ok)ok=transfer(*tx++,&discard);
+    while(rxlen-- && ok)ok=transfer(0xff,rx++);
+    R(GPIOA)|=1u<<18;R(SSI+0x10)=0;return ok;
+}
