@@ -18,10 +18,18 @@ The [episode experiment](experiments/e1-experiment/) contains the current candid
 
 The build uses a C-SKY CK803S toolchain, Python with `pyserial`, a pinned [DMC100-Doom](third_party/dmc100-doom) engine and locally generated tables. Some scripts also depend on files in the enclosing DP10 development workspace; this is not yet a self-contained build for other radios. Fetch submodules with `git submodule update --init --recursive`. Reviewed installers pin exact binary hashes, so use the source revision and inputs specified by the experiment rather than assuming a newer build will match.
 
+## Layout
+
+`port/dp10/` holds the Doom hardware adapters, `experiments/` contains builds and diagnostics, and `docs/` records design and test results. The other top-level directories retain RadioFoundry's shared platform, drivers, tools and documentation.
+
 ## Game data and recovery
 
 Game assets are separate from the engine source and are not distributed here. The episode build requires a locally supplied Doom 1.9 shareware IWAD; additional commercial episodes require appropriately licensed data and additional engine work. The radio's 16 MB data flash may contain settings or calibration. Keep stock firmware, extracted codec material, codeplugs and device backups private, and review each experiment's write range and rollback procedure before installing.
 
-## License and credits
+## Acknowledgements
+
+The project builds on RadioFoundry, DMC100-Doom, and the original Doom engine and community work.
+
+## License
 
 The project is based on RadioFoundry and uses DMC100-Doom; source components carry their own licenses. See their repositories and individual source headers. Doom game assets are not covered by the engine's source license.
