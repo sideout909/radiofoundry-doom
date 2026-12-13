@@ -132,14 +132,16 @@ def main():
     p.add_argument('action',choices=('install','rollback','resume'))
     p.add_argument('--port',default='/dev/ttyUSB2')
     p.add_argument('--directory',type=Path,required=True,help='private new backup directory (existing for rollback)')
+    p.add_argument('--fresh',action='store_true',help='for resume: load a new stub from the boot ROM')
     args=p.parse_args()
+    if args.fresh and args.action!='resume': p.error('--fresh is only used with resume')
     image=reviewed_image()
     if args.action=='install' and args.directory.exists(): p.error('backup directory already exists')
     if args.action in ('rollback','resume'): load_pair(args.directory,image)
     stub.LED_RED=stub.LED_GREEN=255
     with stub.open_port(serial,args.port) as port:
         radio=stub.Radio(port)
-        if args.action=='resume':
+        if args.action=='resume' and not args.fresh:
             print('Attaching to the running stub; keep the radio powered on.',flush=True)
             radio.attach()
         else:
