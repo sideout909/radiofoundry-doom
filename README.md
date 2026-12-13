@@ -1,45 +1,27 @@
 # RadioFoundry Doom
 
-A work-in-progress Doom port for RadioFoundry radios, starting with the Ruyage DP10. It shows the original shareware title screen and runs the first level using the radio display, D-pad and PTT. The engine and game-data pipeline are shared; board-specific display, input, audio, clock and storage adapters live under `port/dp10/`. Other radios will need their own adapters and hardware testing.
+A work-in-progress Doom port for [RadioFoundry](https://github.com/sideout909/RadioFoundry) radios, starting with the Ruyage DP10. The owner has played and completed Doom shareware E1M1 on the radio using the D-pad and PTT. Other radios will need their own hardware adapters and testing.
 
-**Status: playable on the Ruyage DP10 from RAM and internal flash.** The owner confirmed that both builds run; the first internal-flash (XIP) build was noticeably slower than the RAM build. The RAM build reached an observed 7–14 FPS with sound off; no XIP FPS figure has been recorded yet.
+## Current status
 
-## What works
+- The 160×128 color display shows the original shareware title, menu, gameplay and HUD. The keypad backlight works. D-pad controls movement, PTT fires, Select chooses or uses, and Back opens the menu.
+- Doom runs from SRAM after a small internal-flash launcher copies it there at power-on. The owner reported performance comparable to the original RAM-loaded build; the first build executing directly from internal flash felt slower. An earlier sound-off RAM measurement was approximately 7–14 FPS. These are observations, not controlled benchmarks.
+- Simple PC-speaker-style effects work through the internal speaker. Sound defaults to OFF; LOW and HIGH set its software level, and the physical knob controls volume. Sound reduces FPS. Original digitized effects were tried but reduced performance further; music is not implemented.
+- The gameplay display has an FPS counter and an estimated battery-voltage readout. The FPS figure assumes an 84 MHz timer; the voltage uses the DP10 board's existing ADC calibration.
+- A nine-map shareware episode build was **being installed on December 13, 2026**; completion has not yet been reported. On the host, all nine maps started and a forced E1M1 exit advanced through intermission to E1M2. Hardware completion, playability and the new black title menu with a 10-second idle return are not yet confirmed. Saving remains disabled, though space is reserved for four saves.
 
-- The 160×128 display shows the original Doom shareware title image, streamed from the radio's 16 MB data-flash chip.
-- The D-pad and PTT work while the screen is updating. PTT is used as an input in the test; the test does not request transmission.
-- A full-screen synthetic animation rendered at 80×64 and scaled to the display measured approximately 24 fps with the faster clock configuration. This synthetic figure is not a Doom gameplay measurement.
-- The compact Doom engine runs the original shareware E1M1 on the radio from RAM and from an internal-flash application. One initial attempt on the easiest skill returned to the title and needs investigation.
-- The experimental build has a RadioFoundry startup splash, an FPS meter, an estimated battery-voltage display and optional simple sound effects; sound starts off.
+The initial easiest-skill attempt once returned to the title; its cause is unknown. Later levels, long-term stability, the new menu and full-episode transitions still need radio testing. PTT is a game input; the game does not request RF transmission.
 
-See [the hardware experiments](experiments/) for source, build instructions, results and limits. RAM tests load through the boot ROM without replacing the installed application; the XIP experiment installs Doom in program flash. Game assets are prepared locally and stored separately on data flash.
+## Experiments and building
 
-## Engine direction
+The [episode experiment](experiments/e1-experiment/) contains the current candidate and its bounded installer; [flash-to-RAM](experiments/hybrid-engine/), [direct flash](experiments/xip-engine/) and [RAM loader](experiments/ram-engine/) document earlier builds. See the [DP10 adapter notes](port/dp10/), [performance investigation](docs/performance/dp10-gameplay.md) and [levels and saves assessment](docs/planning/more-levels-and-saves.md). Earlier diagnostics under `experiments/` are historical, each with its own results and limits.
 
-The project started from a DP10 branch of [RadioFoundry](https://github.com/sideout909/RadioFoundry). We are investigating [DMC100-Doom](third_party/dmc100-doom), a Doom port built for a microcontroller with little RAM and SPI flash that is not memory-mapped. Its converter produced a 1.38 MB E1M1 pack from the Doom 1.9 shareware WAD, and its host build rendered the level. Connecting that engine to the DP10's C-SKY processor, display, controls and data flash remains in progress.
+The build uses a C-SKY CK803S toolchain, Python with `pyserial`, a pinned [DMC100-Doom](third_party/dmc100-doom) engine and locally generated tables. Some scripts also depend on files in the enclosing DP10 development workspace; this is not yet a self-contained build for other radios. Fetch submodules with `git submodule update --init --recursive`. Reviewed installers pin exact binary hashes, so use the source revision and inputs specified by the experiment rather than assuming a newer build will match.
 
-## Game data
+## Game data and recovery
 
-Doom's engine source and game assets have separate licenses. This repository does not include the original Doom WAD or generated game assets. Supply a legally obtained Doom shareware 1.9 WAD locally when building experiments that need it; check the applicable terms before distributing generated assets. Freedoom is an alternative with different levels and artwork.
-
-## Radio data and recovery
-
-The 16 MB data-flash chip also holds radio data, potentially including calibration. The experiments write reserved test regions of that chip; private backups of overwritten sectors and earlier full backups are kept outside this repository. Keep backups, codeplugs, stock firmware and extracted codec material private. The experiments document what they write and what has actually been tested.
-
-## Building
-
-The current hardware experiments use a C-SKY CK803S cross-toolchain and Python with `pyserial`. See each experiment's README for dependencies and commands. The engine submodule can be fetched with:
-
-```sh
-git submodule update --init --recursive
-```
-
-The first experimental internal-flash installer and rollback procedure are documented in [the DP10 XIP experiment](experiments/xip-engine/). They are specific to the DP10 and require the locally generated engine and private backups.
+Game assets are separate from the engine source and are not distributed here. The episode build requires a locally supplied Doom 1.9 shareware IWAD; additional commercial episodes require appropriately licensed data and additional engine work. The radio's 16 MB data flash may contain settings or calibration. Keep stock firmware, extracted codec material, codeplugs and device backups private, and review each experiment's write range and rollback procedure before installing.
 
 ## License and credits
 
-This repository is based on RadioFoundry; the Doom engine and components carry their own licenses. See the upstream repositories and individual source headers for license and attribution details. Game assets are not covered by the engine's source license.
-
-A new [flash-to-RAM experiment](experiments/hybrid-engine/) boots from internal flash and copies the game to SRAM before starting; it also enables the DP10 keypad LEDs. It is built and awaiting its first hardware test.
-
-An experimental [nine-level shareware episode build](experiments/e1-experiment/) has passed host map-start and E1M1-to-E1M2 transition checks and awaits radio testing. Saving remains disabled.
+The project is based on RadioFoundry and uses DMC100-Doom; source components carry their own licenses. See their repositories and individual source headers. Doom game assets are not covered by the engine's source license.

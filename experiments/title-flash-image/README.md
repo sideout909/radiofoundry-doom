@@ -4,8 +4,6 @@
 
 Host verification: `title-stream/test.c` successfully decodes the patch at image offset 796 through the cache and compares all pixels against the previously tested RAM title reference. This file is not a WAD, and this test image is for streaming title work only, not the playable game.
 
-No radio flash has been written. The current public stubtool CLI only exposes general Q128 writes for STM32 targets, not DP10. A DP10-specific writer, selected physical location, backups, erase/program and full readback validation must be prepared before a hardware test can use this image. The owner authorized overwriting, but the existing private backups should be preserved for calibration and recovery.
-
-A DP10-scoped writer is now prepared at `write_title.py`, restricted to 17 sectors at `0x720000..0x731000`. It checks the exact image SHA-256, Q128 JEDEC ID and protocol 7; reads the target range twice; saves a private backup in a new directory; writes one sector at a time with stub CRC verification; and compares a complete readback. A host simulation passed; this writer has not been tested on hardware. This range is used by the normal radio data layout, so installing the test may destroy codeplug/settings or other radio data there. No streamed title display test has yet been prepared.
+The DP10-scoped `write_title.py` writes 17 sectors at `0x720000..0x731000`. It validates the image and JEDEC ID, reads the destination twice, saves a private backup, verifies each written sector and compares a full readback. The range overlaps normal radio data; retain private backups and review the historical write range before use.
 
 Hardware result, 2026-12-12: the scoped writer completed all 17 sectors and the entire image matched readback. The prior contents were read twice and saved in a private backup outside this repository. The owner subsequently confirmed the title appeared using the RAM flash-title test.

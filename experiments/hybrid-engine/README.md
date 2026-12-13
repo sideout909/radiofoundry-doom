@@ -1,12 +1,12 @@
 # DP10 flash-to-RAM Doom experiment
 
-This experimental application boots from internal program flash at `0x0300c000`, copies a separately linked Doom application to SRAM `0x10000`, then transfers control to it. After that the entire game executes from RAM. The game keeps the RadioFoundry startup splash, on-screen FPS and battery-voltage meters, sound-off default, and the previously tested DP10 audio and input paths. The keypad LEDs use the DP10 RadioFoundry port's PWM1/A16 configuration (50% duty); this Doom integration has not yet been checked on the radio.
+This experimental application boots from internal program flash at `0x0300c000`, copies a separately linked Doom application to SRAM `0x10000`, then transfers control to it. After that the entire game executes from RAM. The game keeps the RadioFoundry startup splash, on-screen FPS and battery-voltage meters, sound-off default, and the previously tested DP10 audio and input paths. The keypad LEDs use the DP10 RadioFoundry port's PWM1/A16 configuration (50% duty); the owner confirmed that the keypad lights up in the hybrid Doom build.
 
-This measures whether the slower XIP result follows the execution location, but it is not a perfectly controlled benchmark: startup, code placement and keypad light also differ. Compare the same view and sound setting, and record FPS plus the physical feel. It is a flash-installed application and replaces normal radio functions until restored.
+The owner reported that this build returned to the feel of the earlier RAM-loaded build, and completed E1M1. This is not a controlled benchmark: startup, code placement and keypad light also differ. It is a flash-installed application and replaces normal radio functions until restored.
 
-The reviewed hybrid application is 125,320 bytes, SHA-256 `b6e40a8e87ce07a46a7bdf219fa60e0d9cf2ec6d44d5e928c9d7c5659a080ddb`. Its embedded RAM payload is 125,252 bytes at image offset `0x44`; the application sectors are `0xc000..0x2b000` (exclusive). It does not contain the Doom WAD. The boot copy, keypad light, performance and stability require hardware confirmation.
+The reviewed hybrid application is 125,320 bytes, SHA-256 `b6e40a8e87ce07a46a7bdf219fa60e0d9cf2ec6d44d5e928c9d7c5659a080ddb`. Its embedded RAM payload is 125,252 bytes at image offset `0x44`; the application sectors are `0xc000..0x2b000` (exclusive). It does not contain the Doom WAD. Boot copy, keypad light and E1M1 gameplay were confirmed by the owner; later maps and long-term stability remain to be tested.
 
-Build from the workspace root with the same pinned engine, generated data and C-SKY toolchain used for the XIP build:
+The command below describes the original build. The source has since changed, so a current rebuild will not match the historical installer hash; use the matching revision and generated data:
 
 ```sh
 DMC_SOURCE=/tmp/dp10-dmc-doom DMC_GEN=/tmp/dp10-dmc-doom/build/dp10/gen \

@@ -1,5 +1,7 @@
 # Doom engine feasibility audit
 
+> Historical diagnostic: the details and hardware results below describe this experiment, not the current game build. See the [project status](../../README.md) and [episode candidate](../e1-experiment/).
+
 Candidate: kilograham/rp2040-doom commit `29a453c980918a03e40fc8b69b024e7a3bdb5dc2` (GPL; https://github.com/kilograham/rp2040-doom). This is a source audit and four-object compiler probe, not a working port or a linked engine. It uses the generic paths with an empty generated config, not the memory-optimized Pico configuration. Four source files compile with the local CK803S compiler. Reproduce with `DOOM_SOURCE=/path/to/rp2040-doom CSKY_PREFIX=/path/to/csky-elf bash experiments/engine-audit/check-objects.sh`. The four unlinked objects total 6781 bytes text, 4 data, and 29460 bss before linker garbage collection. These figures do not estimate total engine use; default `r_main` alone accounts for 29232 bytes BSS.
 
 The source's optimized path couples rendering and timing to Pico SDK, the second core, scanline output, hardware interpolation, and compressed memory-mapped WAD data. Disabling Pico paths makes a few files compile but loses the optimizations required for constrained memory. A C-SKY platform layer, single-core renderer, smaller framebuffer, allocator, compiler runtime and data reader remain unimplemented. The upstream reported 30+ FPS uses 270 MHz and VGA, so is not a prediction for this radio.

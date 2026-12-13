@@ -1,5 +1,7 @@
 # Streamed title-picture experiment
 
+> Historical diagnostic: the details and hardware results below describe this experiment, not the current game build. See the [project status](../../README.md) and [episode candidate](../e1-experiment/).
+
 Decodes the original 320×200 Doom TITLEPIC patch into an 80×64 palette-index image using the flash cache, without allocating the 68,168-byte source lump. It traverses the source by columns and writes into a caller-provided 5,120-byte workspace, then emits rows. Caller supplies the validated lump offset and length, a cache backed by the WAD, the workspace, and a row callback. It validates dimensions and read bounds; malformed lumps fail rather than reading beyond the supplied region. It samples the same pixels as the tested RAM title image. It is not connected to the Doom renderer or hardware, and does not read the palette or look up WAD directory entries.
 
 The host test uses the local E1M1 WAD and compares each emitted row with the reference generated from the verified original shareware WAD. It passed with address and undefined-behavior sanitizers; the source also cross-compiles for CK803S. Column traversal required 421 cache line fills in the test, down from 13,753 for the row traversal, at the cost of the 5,120-byte workspace. This is a host cache-fill count, not a radio timing measurement or a measure of game performance. The reference header is generated locally and not committed.

@@ -2,7 +2,7 @@
 
 This is the first DP10 Doom application linked for XIP at `0x0300c000`, the observed application entry of the original DP10 bootloader. The clock initializer is copied to RAM before changing flash timing; the Doom engine executes from internal program flash. The existing E1M1 game-data image remains at Q128 `0x800000`. On startup the application displays the RadioFoundry splash and starts Doom. Sound defaults to OFF; Options > Sound cycles OFF, LOW and HIGH. The voltage in the upper left uses the DP10 board's ADC2 calibration (measured on one radio); the FPS counter remains upper right. The owner confirmed this XIP build boots and runs Doom on the radio, but reported slower performance than the RAM build. No XIP FPS number, battery-voltage accuracy, or detailed sound comparison has been reported.
 
-The checked application is 125,208 bytes, SHA-256 `196090d74a4c70eea7a2c00ddd62567bd86193ff20e74e248be0cd5d0c00ac6c`. It is generated locally at `experiments/dmc-engine/build-xip/engine.bin` and is not committed. Build it from the workspace root:
+The checked application is 125,208 bytes, SHA-256 `196090d74a4c70eea7a2c00ddd62567bd86193ff20e74e248be0cd5d0c00ac6c`. It is generated locally at `experiments/dmc-engine/build-xip/engine.bin` and is not committed. This is a historical pinned image; the current source has changed, so reproduce it from its matching revision. Its original build command from the workspace root was:
 
 ```sh
 DP10_LINK_MODE=xip DMC_SOURCE=/tmp/dp10-dmc-doom DMC_GEN=/tmp/dp10-dmc-doom/build/dp10/gen \
