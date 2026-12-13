@@ -5,7 +5,7 @@ The experiments track different stages and hardware configurations. Their image 
 ## Game builds
 
 - [Nine-level shareware episode](e1-experiment/): matching flash-to-RAM application and E1M1–E1M9 data. Host map-start and E1M1-to-E1M2 transition checks passed. The owner confirmed it ran and entered E1M2. Saving is disabled in this build.
-- [Save/load candidate](save-experiment/): bounded in-game flash writes and four save slots, prepared and host-tested but not yet radio-tested.
+- [Save/load candidate](save-experiment/): bounded in-game flash writes and four save slots; the owner reported saves working and reached E1M3 without crashes.
 - [Flash-to-RAM build](hybrid-engine/): the owner confirmed E1M1 gameplay and keypad lighting and completed the first level. The menu experiment below was installed afterward.
 - [Title menu artwork experiment](menu-overlay/): the owner reported that text over the artwork was hard to read. The episode candidate replaces it with a black background and a 10-second idle return.
 - [Direct internal-flash XIP](xip-engine/): boots Doom, but the owner reported slower gameplay than RAM execution.
