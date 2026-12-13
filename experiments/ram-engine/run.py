@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-""Load the experimental full Doom engine into DP10 RAM; no flash writes."""
+"""Load the experimental full Doom engine into DP10 RAM; no flash writes."""
 import argparse
 import hashlib
 from pathlib import Path
