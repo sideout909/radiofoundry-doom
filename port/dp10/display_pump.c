@@ -10,30 +10,26 @@ void dmc_fatal(const char *message);
 uint16_t pump_lut[256];
 volatile struct pump_stats pump_stats;
 static uint8_t framebuffer[OUT_W*OUT_H];
-static uint8_t menu_background[OUT_W*OUT_H];
 static dp10_display_row output_row;
 static void *output_context;
 static unsigned x_current,x_end,y_first,y_last,repeats;
-static bool opened,center_pages,full_redraw,fps_enabled,battery_enabled,menu_snapshot;
+static bool opened,center_pages,full_redraw,fps_enabled,battery_enabled,menu_blanked;
 static unsigned fps_value,battery_tenths;
 static int source_y(unsigned y) {return (int)(y*IN_H/OUT_H)-(center_pages?20:0);}
 void dp10_pump_configure(dp10_display_row row,void *context) {
-    output_row=row; output_context=context; opened=false;center_pages=false;full_redraw=false;fps_enabled=false;battery_enabled=false;menu_snapshot=false;fps_value=0;battery_tenths=0;
+    output_row=row; output_context=context; opened=false;center_pages=false;full_redraw=false;fps_enabled=false;battery_enabled=false;menu_blanked=false;fps_value=0;battery_tenths=0;
     for(unsigned i=0;i<OUT_W*OUT_H;++i)framebuffer[i]=0;
 }
-void dp10_pump_menu_reset(void){menu_snapshot=false;}
-void dp10_pump_menu_background(uint8_t *out,int x0,int x1,int y0,int h){
-    if(!menu_snapshot){
-        for(unsigned i=0;i<OUT_W*OUT_H;++i)menu_background[i]=framebuffer[i];
-        menu_snapshot=true;
+void dp10_pump_menu_reset(void){menu_blanked=false;}
+void dp10_pump_menu_blank(void){
+    if(menu_blanked)return;
+    if(opened || !output_row){dmc_fatal("invalid menu blank");return;}
+    uint16_t row[OUT_W]={0};
+    for(unsigned i=0;i<OUT_W*OUT_H;++i)framebuffer[i]=0;
+    for(unsigned y=0;y<OUT_H;++y)if(!output_row(output_context,y,row,OUT_W)){
+        dmc_fatal("menu blank failed");return;
     }
-    for(int x=x0;x<=x1;++x){
-        for(int y=y0;y<y0+h;++y){
-            int translated=y+(center_pages?20:0);
-            unsigned dy=translated>=0?(unsigned)(translated*OUT_H+IN_H-1)/IN_H:OUT_H;
-            *out++=(x>=0 && x<(int)IN_W && dy<OUT_H)?menu_background[dy*OUT_W+(unsigned)x/2]:0;
-        }
-    }
+    menu_blanked=true;full_redraw=false;
 }
 void dp10_pump_center_pages(bool enabled) {
     if(opened){dmc_fatal("display mode change while open");return;}
