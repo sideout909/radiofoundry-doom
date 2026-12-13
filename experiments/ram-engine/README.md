@@ -11,3 +11,5 @@ The checked binary is locally generated and excluded from Git. Build with `DMC_S
 First hardware attempt: upload completed, board initialization returned, then the engine stopped with `invalid NOR read`. The current diagnostic revision reports the rejected offset, length and reason before stopping, to identify the cause. It is not yet a working game.
 
 Second diagnostic attempt identified a null destination on the first record-cache fill. The candidate startup now places and initializes the record cache and disables flat slots before entering the engine, matching upstream startup ordering. This revision remains untested on hardware.
+
+Hardware result (2026-12-12): after record-cache initialization was added, the ROM loader uploaded the full engine, serial reported `BOARD READY; STARTING ENGINE`, and the owner reported that it was working. The serial log does not separately establish which screen or how much of E1M1 was played; control, level and frame-rate validation remain to be recorded.
