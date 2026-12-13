@@ -15,3 +15,5 @@ Second diagnostic attempt identified a null destination on the first record-cach
 Hardware result (2026-12-12): after record-cache initialization was added, the ROM loader uploaded the full engine, serial reported `BOARD READY; STARTING ENGINE`, and the owner reported that it was working. The serial log does not separately establish which screen or how much of E1M1 was played; control, level and frame-rate validation remain to be recorded.
 
 The latest revision centers the 320×200 title, credits and other non-level pages within the panel, leaving equal black borders. In-level view and HUD retain their 320×240 scaling. This revision has host mapping tests but awaits hardware confirmation.
+
+Hardware result: the owner reported the centered page layout looked much better. This confirms the visual improvement to the title/pages; it does not independently confirm level gameplay or control behavior.
